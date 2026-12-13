@@ -43,10 +43,13 @@ export class BoostMailApiError extends BoostMailError {
 export class BoostMailConnectionError extends BoostMailError {
     /** True when the client's own timeout ended the request. */
     readonly timedOut: boolean;
+    /** True when the caller's `signal` ended the request. */
+    readonly aborted: boolean;
 
-    constructor(message: string, init: {timedOut: boolean; cause: unknown}) {
+    constructor(message: string, init: {timedOut: boolean; aborted: boolean; cause: unknown}) {
         super(message, {cause: init.cause});
         this.name = 'BoostMailConnectionError';
         this.timedOut = init.timedOut;
+        this.aborted = init.aborted;
     }
 }

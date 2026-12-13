@@ -1,6 +1,7 @@
 import {describe, expectTypeOf, test} from 'vitest';
 import type {
     BoostMail,
+    components,
     Campaign,
     CampaignReport,
     CampaignSendReceipt,
@@ -42,6 +43,31 @@ describe('return types follow the generated schema (AC2)', () => {
         expectTypeOf<Ok<'V1StatsController_getCampaignStats', 200>>().toExtend<Returns<BoostMail['stats']['campaign']>>();
         expectTypeOf<Ok<'V1StatsController_getCampaignReport', 200>>().toExtend<Returns<BoostMail['stats']['campaignReport']>>();
         expectTypeOf<Ok<'V1EmailsController_validate', 200>>().toExtend<Returns<BoostMail['emails']['validate']>>();
+    });
+
+    test('each method returns nothing wider than the spec\'s success body', () => {
+        //  The generic Paginated schema types `data` as Record<string, never>[]; items are checked by the equality test below.
+        expectTypeOf<Returns<BoostMail['subscribers']['list']>['next_cursor']>().toEqualTypeOf<components['schemas']['Paginated']['next_cursor']>();
+        expectTypeOf<Returns<BoostMail['subscribers']['create']>>().toExtend<Ok<'V1SubscribersController_createSubscriber', 201>>();
+        expectTypeOf<Returns<BoostMail['subscribers']['import']>>().toExtend<Ok<'V1SubscribersController_importSubscribers', 200>>();
+        expectTypeOf<Returns<BoostMail['subscribers']['get']>>().toExtend<Ok<'V1SubscribersController_getSubscriber', 200>>();
+        expectTypeOf<Returns<BoostMail['subscribers']['update']>>().toExtend<Ok<'V1SubscribersController_patchSubscriber', 200>>();
+        expectTypeOf<Returns<BoostMail['subscribers']['unsubscribe']>>().toExtend<Ok<'V1SubscribersController_unsubscribe', 200>>();
+        //  The generic Paginated schema types `data` as Record<string, never>[]; items are checked by the equality test below.
+        expectTypeOf<Returns<BoostMail['segments']['list']>['next_cursor']>().toEqualTypeOf<components['schemas']['Paginated']['next_cursor']>();
+        expectTypeOf<Returns<BoostMail['segments']['get']>>().toExtend<Ok<'V1SegmentsController_getSegment', 200>>();
+        //  The generic Paginated schema types `data` as Record<string, never>[]; items are checked by the equality test below.
+        expectTypeOf<Returns<BoostMail['campaigns']['list']>['next_cursor']>().toEqualTypeOf<components['schemas']['Paginated']['next_cursor']>();
+        expectTypeOf<Returns<BoostMail['campaigns']['create']>>().toExtend<Ok<'V1CampaignsController_createCampaign', 201>>();
+        expectTypeOf<Returns<BoostMail['campaigns']['get']>>().toExtend<Ok<'V1CampaignsController_getCampaign', 200>>();
+        expectTypeOf<Returns<BoostMail['campaigns']['send']>>().toExtend<Ok<'V1CampaignsController_sendCampaign', 202>>();
+        //  The generic Paginated schema types `data` as Record<string, never>[]; items are checked by the equality test below.
+        expectTypeOf<Returns<BoostMail['templates']['list']>['next_cursor']>().toEqualTypeOf<components['schemas']['Paginated']['next_cursor']>();
+        expectTypeOf<Returns<BoostMail['templates']['get']>>().toExtend<Ok<'V1TemplatesController_getTemplate', 200>>();
+        expectTypeOf<Returns<BoostMail['transactional']['send']>>().toExtend<Ok<'V1TransactionalController_send', 200>>();
+        expectTypeOf<Returns<BoostMail['stats']['campaign']>>().toExtend<Ok<'V1StatsController_getCampaignStats', 200>>();
+        expectTypeOf<Returns<BoostMail['stats']['campaignReport']>>().toExtend<Ok<'V1StatsController_getCampaignReport', 200>>();
+        expectTypeOf<Returns<BoostMail['emails']['validate']>>().toExtend<Ok<'V1EmailsController_validate', 200>>();
     });
 
     test('the short names are the methods\' return types', () => {

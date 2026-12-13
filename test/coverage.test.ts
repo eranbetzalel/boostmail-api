@@ -40,7 +40,7 @@ function specOperations(): string[] {
     const ops: string[] = [];
     for (const [path, item] of Object.entries(spec.paths)) {
         for (const method of Object.keys(item)) {
-            if (['get', 'post', 'put', 'patch', 'delete'].includes(method)) {
+            if (['get', 'put', 'post', 'delete', 'options', 'head', 'patch', 'trace'].includes(method)) {
                 ops.push(`${method.toUpperCase()} ${path}`);
             }
         }

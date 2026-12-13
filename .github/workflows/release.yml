@@ -19,22 +19,25 @@ jobs:
     runs-on: ubuntu-latest
     environment: npm
     steps:
+      #  The default ref of a release event is the release's tag commit (GITHUB_SHA); never a branch of the same name.
       - uses: actions/checkout@v7
-        with:
-          ref: ${{ github.event.release.tag_name }}
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
           cache: pnpm
-      - name: Tag matches package.json
+      - name: Tag matches package.json; the release commit is checked out
         env:
           TAG: ${{ github.event.release.tag_name }}
         run: |
           VERSION="v$(node -p "require('./package.json').version")"
           if [ "$TAG" != "$VERSION" ]; then
             echo "Release tag $TAG does not match package.json version $VERSION" >&2
+            exit 1
+          fi
+          if [ "$(git rev-parse HEAD)" != "$GITHUB_SHA" ]; then
+            echo "The checked-out commit is not the release commit $GITHUB_SHA" >&2
             exit 1
           fi
       - run: pnpm install --frozen-lockfile

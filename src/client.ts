@@ -29,31 +29,31 @@ export interface BoostMailOptions {
     /** An API key (`bm_live_...`) created in the BoostMail dashboard. */
     apiKey: string;
     /** Defaults to `https://api.boostmail.app/v1`. Used as given; a trailing `/` is ignored. */
-    baseUrl?: string;
+    baseUrl?: string | undefined;
     /** Per-request timeout in milliseconds, covering the whole call including the response body. Defaults to 10,000. */
-    timeoutMs?: number;
+    timeoutMs?: number | undefined;
     /** A `fetch` implementation; defaults to the platform's global `fetch`. */
-    fetch?: typeof fetch;
+    fetch?: typeof fetch | undefined;
 }
 
 /** Options every method takes as its last argument. */
 export interface RequestOptions {
     /** Aborts the request when this signal aborts. */
-    signal?: AbortSignal;
+    signal?: AbortSignal | undefined;
     /** Overrides the client's timeout for this call. */
-    timeoutMs?: number;
+    timeoutMs?: number | undefined;
 }
 
 export interface ListParams {
     /** The `next_cursor` of the previous page. */
-    cursor?: string;
+    cursor?: string | undefined;
     /** Page size, 1 to 100 (the API's default is 25). */
-    limit?: number;
+    limit?: number | undefined;
 }
 
 export interface CampaignReportParams {
     /** Include subscribers who opted out of tracking. */
-    include_opted_out?: boolean;
+    include_opted_out?: boolean | undefined;
 }
 
 export interface TransactionalSendOptions extends RequestOptions {
@@ -75,20 +75,29 @@ interface Call {
 }
 
 const PRINTABLE_NO_SPACE = /^[\x21-\x7e]+$/;
+//  An HTTP field value that the header carries unchanged: printable ASCII, inner spaces and tabs allowed, no leading
+//  or trailing whitespace (which Headers would trim) and no control characters.
+const FIELD_VALUE = /^[\x21-\x7e](?:[\x20-\x7e\t]*[\x21-\x7e])?$/;
+//  setTimeout's largest delay; a larger one fires after 1 ms.
+const MAX_TIMEOUT_MS = 2_147_483_647;
 
 function positiveTimeout(value: number, name: string): number {
-    if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) {
-        throw new BoostMailError(`${name} must be a positive number of milliseconds`);
+    if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0 || value > MAX_TIMEOUT_MS) {
+        throw new BoostMailError(`${name} must be a positive number of milliseconds, at most ${MAX_TIMEOUT_MS}`);
     }
     return value;
 }
 
-/** Encodes one path segment; refuses ids that would address a different route. */
+/** Encodes one path segment; refuses ids that would address a different route or cannot be encoded. */
 function pathId(id: string): string {
     if (typeof id !== 'string' || id === '' || id === '.' || id === '..') {
         throw new BoostMailError('id must be a non-empty string other than "." and ".."');
     }
-    return encodeURIComponent(id);
+    try {
+        return encodeURIComponent(id);
+    } catch {
+        throw new BoostMailError('id must be a well-formed string');
+    }
 }
 
 function listQuery(params: ListParams | undefined): Query {
@@ -102,15 +111,35 @@ function parseRetryAfter(value: string | null): number | null {
     if (value === null || !/^\d+$/.test(value.trim())) {
         return null;
     }
-    return Number(value.trim());
+    const seconds = Number(value.trim());
+    return Number.isSafeInteger(seconds) ? seconds : null;
 }
 
-function headerRecord(headers: Headers): Record<string, string> {
+type Redact = (text: string) => string;
+
+function headerRecord(headers: Headers, redact: Redact): Record<string, string> {
     const record: Record<string, string> = {};
     headers.forEach((value, key) => {
-        record[key] = value;
+        record[key] = redact(value);
     });
     return record;
+}
+
+/** True when `secret` appears in `value` or in its own properties, a few levels deep. */
+function mentions(value: unknown, secret: string, depth = 0, seen = new Set<unknown>()): boolean {
+    if (typeof value === 'string') {
+        return value.includes(secret);
+    }
+    if (value === null || typeof value !== 'object' || depth > 4 || seen.has(value)) {
+        return false;
+    }
+    seen.add(value);
+    try {
+        return Object.getOwnPropertyNames(value)
+            .some((name) => mentions((value as Record<string, unknown>)[name], secret, depth + 1, seen));
+    } catch {
+        return false;
+    }
 }
 
 const NOT_JSON = Symbol('not-json');
@@ -127,20 +156,36 @@ function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function apiError(response: Response, body: unknown): BoostMailApiError {
+function redactDetails(details: unknown, redact: Redact): ErrorDetail[] {
+    if (!Array.isArray(details)) {
+        return [];
+    }
+    return details.map((detail) => {
+        if (!isRecord(detail)) {
+            return detail as ErrorDetail;
+        }
+        const copy: Record<string, unknown> = {};
+        for (const [key, value] of Object.entries(detail)) {
+            copy[key] = typeof value === 'string' ? redact(value) : value;
+        }
+        return copy as ErrorDetail;
+    });
+}
+
+function apiError(response: Response, body: unknown, redact: Redact): BoostMailApiError {
     const status = response.status;
     const common = {
         status,
         retryAfterSeconds: parseRetryAfter(response.headers.get('retry-after')),
-        headers: headerRecord(response.headers),
+        headers: headerRecord(response.headers, redact),
     };
     const error = isRecord(body) ? body.error : undefined;
     if (isRecord(error) && typeof error.code === 'string' && typeof error.message === 'string') {
         return new BoostMailApiError({
             ...common,
-            code: error.code,
-            message: error.message,
-            details: Array.isArray(error.details) ? (error.details as ErrorDetail[]) : [],
+            code: redact(error.code),
+            message: redact(error.message),
+            details: redactDetails(error.details, redact),
         });
     }
     return new BoostMailApiError({...common, code: `http_${status}`, message: `HTTP ${status}`, details: []});
@@ -204,7 +249,18 @@ export class BoostMail {
             throw new BoostMailError('No fetch implementation: use Node 22 or later, or pass options.fetch');
         }
 
-        //  The key lives only in this closure, never on the instance, so logging the client cannot print it.
+        //  The key lives only in this closure, never on the instance, so logging the client cannot print it, and any
+        //  text that reaches an error is passed through `redact` first.
+        const redact: Redact = (text) => text.split(apiKey).join('[redacted]');
+        const safeCause = (error: unknown): unknown => {
+            if (!mentions(error, apiKey)) {
+                return error;
+            }
+            const message = error instanceof Error ? error.message : String(error);
+            const replacement = new Error(redact(message));
+            replacement.name = error instanceof Error ? error.name : 'Error';
+            return replacement;
+        };
         //  `spec` may be a function so that argument checks (ids, the idempotency key) reject the returned promise
         //  instead of throwing synchronously.
         const request = async <T>(spec: Call | (() => Call), requestOptions: RequestOptions | undefined): Promise<T> => {
@@ -228,39 +284,63 @@ export class BoostMail {
                 headers['content-type'] = 'application/json';
             }
 
+            //  Race the whole request (fetch and body) against the timer and the caller's signal, so a transport that
+            //  ignores the abort signal still ends on time. The first of the two decides how the request ended.
             const controller = new AbortController();
-            let timedOut = false;
-            const timer = setTimeout(() => {
-                timedOut = true;
-                controller.abort();
-            }, timeoutMs);
-            const onCallerAbort = (): void => controller.abort();
-            callerSignal?.addEventListener('abort', onCallerAbort, {once: true});
+            let abortedBy: 'timeout' | 'caller' | undefined;
+            let rejectAborted: (reason: unknown) => void = () => undefined;
+            const aborted = new Promise<never>((_resolve, reject) => {
+                rejectAborted = reject;
+            });
+            aborted.catch(() => undefined);
+            const abort = (by: 'timeout' | 'caller', reason: unknown): void => {
+                if (abortedBy === undefined) {
+                    abortedBy = by;
+                    controller.abort(reason);
+                    rejectAborted(reason);
+                }
+            };
+            const timer = setTimeout(() => abort('timeout', new DOMException('The request timed out', 'TimeoutError')), timeoutMs);
+            const onCallerAbort = (): void => abort('caller', callerSignal?.reason);
             try {
                 let response: Response;
                 let text: string;
                 try {
                     if (callerSignal?.aborted) {
+                        abort('caller', callerSignal.reason);
                         throw callerSignal.reason;
                     }
-                    response = await fetchImpl(url, {
-                        method: call.method,
-                        headers,
-                        body: call.body === undefined ? null : JSON.stringify(call.body),
-                        signal: controller.signal,
-                    });
-                    text = await response.text();
+                    callerSignal?.addEventListener('abort', onCallerAbort, {once: true});
+                    const work = (async () => {
+                        const answer = await fetchImpl(url, {
+                            method: call.method,
+                            headers,
+                            body: call.body === undefined ? null : JSON.stringify(call.body),
+                            signal: controller.signal,
+                        });
+                        return {answer, answerText: await answer.text()};
+                    })();
+                    //  The loser of the race must not surface as an unhandled rejection.
+                    work.catch(() => undefined);
+                    const settled = await Promise.race([work, aborted]);
+                    response = settled.answer;
+                    text = settled.answerText;
                 } catch (error) {
-                    const message = timedOut
+                    const how: 'timeout' | 'caller' | undefined = abortedBy;
+                    const message = how === 'timeout'
                         ? `BoostMail did not answer ${call.method} ${call.path} within ${timeoutMs} ms`
-                        : callerSignal?.aborted
+                        : how === 'caller'
                             ? `The ${call.method} ${call.path} request to BoostMail was aborted`
                             : `Could not reach BoostMail for ${call.method} ${call.path}`;
-                    throw new BoostMailConnectionError(message, {timedOut, cause: error});
+                    throw new BoostMailConnectionError(message, {
+                        timedOut: how === 'timeout',
+                        aborted: how === 'caller',
+                        cause: safeCause(error),
+                    });
                 }
                 const body = parseJson(text);
                 if (!response.ok) {
-                    throw apiError(response, body === NOT_JSON ? undefined : body);
+                    throw apiError(response, body === NOT_JSON ? undefined : body, redact);
                 }
                 if (body === NOT_JSON) {
                     throw new BoostMailApiError({
@@ -268,8 +348,8 @@ export class BoostMail {
                         code: 'invalid_response',
                         message: `BoostMail answered ${call.method} ${call.path} with a body that is not JSON`,
                         details: [],
-                        retryAfterSeconds: null,
-                        headers: headerRecord(response.headers),
+                        retryAfterSeconds: parseRetryAfter(response.headers.get('retry-after')),
+                        headers: headerRecord(response.headers, redact),
                     });
                 }
                 return body as T;
@@ -304,9 +384,9 @@ export class BoostMail {
         this.transactional = {
             send: (body, o) => request(() => {
                 const idempotencyKey = o?.idempotencyKey;
-                if (typeof idempotencyKey !== 'string' || !PRINTABLE_NO_SPACE.test(idempotencyKey)) {
-                    throw new BoostMailError(
-                        'transactional.send needs options.idempotencyKey: a non-empty string of printable characters with no spaces');
+                if (typeof idempotencyKey !== 'string' || !FIELD_VALUE.test(idempotencyKey)) {
+                    throw new BoostMailError('transactional.send needs options.idempotencyKey: a non-empty string of printable'
+                        + ' characters, with no control characters and no leading or trailing whitespace');
                 }
                 return {method: 'POST', path: '/transactional/send', body, headers: {'idempotency-key': idempotencyKey}};
             }, o),

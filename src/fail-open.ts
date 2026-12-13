@@ -12,9 +12,9 @@ export const FAIL_OPEN_TIMEOUT_MS = 1500;
  * - `aborted`: the caller's signal aborted the request.
  * - `rate_limited`: 429; see `error.retryAfterSeconds`.
  * - `server_error`: 5xx, or a 2xx whose body was not JSON.
- * - `client_error`: any other 4xx, such as a wrong API key (401), a key without `emails:validate` (403) or an
+ * - `client_error`: another 4xx, such as a wrong API key (401), a key without `emails:validate` (403) or an
  *   address longer than 320 characters (422). Worth an alert: it does not fix itself.
- * - `unexpected`: anything else that was thrown.
+ * - `unexpected`: anything else (another status, or something other than a client error was thrown).
  */
 export type FailOpenCause =
     | 'timeout'
@@ -37,17 +37,14 @@ export type FailOpenEmailValidation = EmailValidation | UnknownEmailValidation;
 
 export interface FailOpenOptions {
     /** Time budget for the whole call, in milliseconds. Defaults to 1,500. */
-    timeoutMs?: number;
+    timeoutMs?: number | undefined;
     /** Aborts the call early; the result is then `{verdict: "unknown", cause: "aborted"}`. */
-    signal?: AbortSignal;
+    signal?: AbortSignal | undefined;
 }
 
-function causeOf(error: unknown, signal: AbortSignal | undefined): FailOpenCause {
+function causeOf(error: unknown): FailOpenCause {
     if (error instanceof BoostMailConnectionError) {
-        if (error.timedOut) {
-            return 'timeout';
-        }
-        return signal?.aborted ? 'aborted' : 'network';
+        return error.timedOut ? 'timeout' : error.aborted ? 'aborted' : 'network';
     }
     if (error instanceof BoostMailApiError) {
         if (error.status === 429) {
@@ -56,7 +53,9 @@ function causeOf(error: unknown, signal: AbortSignal | undefined): FailOpenCause
         if (error.status >= 500 || error.code === 'invalid_response') {
             return 'server_error';
         }
-        return 'client_error';
+        if (error.status >= 400) {
+            return 'client_error';
+        }
     }
     return 'unexpected';
 }
@@ -71,14 +70,20 @@ function causeOf(error: unknown, signal: AbortSignal | undefined): FailOpenCause
 export async function validateEmailFailOpen(
     client: Pick<BoostMail, 'emails'>,
     email: string,
-    options: FailOpenOptions = {},
+    options?: FailOpenOptions,
 ): Promise<FailOpenEmailValidation> {
     try {
         return await client.emails.validate(email, {
-            timeoutMs: options.timeoutMs ?? FAIL_OPEN_TIMEOUT_MS,
-            ...(options.signal === undefined ? {} : {signal: options.signal}),
+            timeoutMs: options?.timeoutMs ?? FAIL_OPEN_TIMEOUT_MS,
+            signal: options?.signal,
         });
     } catch (error) {
-        return {verdict: 'unknown', cause: causeOf(error, options.signal), error};
+        let cause: FailOpenCause = 'unexpected';
+        try {
+            cause = causeOf(error);
+        } catch {
+            //  An exotic thrown value (a proxy whose prototype lookup throws) stays 'unexpected'.
+        }
+        return {verdict: 'unknown', cause, error};
     }
 }

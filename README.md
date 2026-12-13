@@ -102,7 +102,7 @@ do {
 ### Transactional email and idempotency
 
 `transactional.send` requires an `idempotencyKey`: a value you generate and keep for that one message (an order id
-plus the message type, or a UUID). If a send fails on the network or times out, retry with the same key: BoostMail
+plus the message type, or a UUID). It is sent as a header, so it must be printable text with no line breaks. If a send fails on the network or times out, retry with the same key: BoostMail
 returns the first receipt instead of sending twice. The client never invents a key and never retries on its own.
 
 ```ts
@@ -149,7 +149,7 @@ if (result.verdict === 'suggest') {
 
 `cause` is `timeout`, `network`, `aborted`, `rate_limited` (429), `server_error` (5xx, or an answer that was not
 JSON), `client_error` (another 4xx: for example a revoked key or one without `emails:validate`; worth an alert, since
-it does not fix itself) or `unexpected`.
+it does not fix itself) or `unexpected` (any other status, or anything else that went wrong).
 
 ## Errors
 
@@ -162,8 +162,10 @@ Every error the client throws extends `BoostMailError`.
   - `headers`: the response headers, lower-cased (`ratelimit-limit`, `ratelimit-remaining`, `ratelimit-reset`).
   - A body that is not BoostMail's error format gives `code: 'http_<status>'`; a success answer whose body is not
     JSON gives `code: 'invalid_response'`.
-- `BoostMailConnectionError`: no answer arrived. `timedOut` is `true` when the client's timeout ended the request;
-  `cause` holds the underlying error.
+- `BoostMailConnectionError`: no answer arrived. `timedOut` is `true` when the client's timeout ended the request,
+  `aborted` when your `signal` did; otherwise the network failed. `cause` holds the underlying error.
+
+Any text in an error that contains your API key is redacted to `[redacted]`.
 
 ```ts
 import {BoostMailApiError} from '@adperfect/boostmail-api';
@@ -202,10 +204,15 @@ in the document has no client method.
 
 Versions follow semver; while the version is `0.x`, a breaking change bumps the minor version.
 
-1. In a pull request, set the new version in `package.json` and `src/version.ts` (a test keeps them equal).
+Once, before the first release: on npmjs.com, the package's owner configures trusted publishing for this repository
+and the `release.yml` workflow (environment `npm`).
+
+1. In a pull request, set the new version in `package.json` and `src/version.ts` (a test keeps them equal), and
+   update `openapi/openapi.json` if the API changed.
 2. After it merges, publish a GitHub release tagged `v<version>` from `main`, with release notes.
-3. The release workflow checks the tag against `package.json`, runs every check, and publishes to npm through npm
-   trusted publishing, with provenance that links the npm package to the exact commit and workflow that built it.
+3. The release workflow builds the release's own commit, checks the tag against `package.json`, runs every check, and
+   publishes to npm through npm trusted publishing, with provenance that links the npm package to the exact commit and
+   workflow that built it.
 
 ## License
 

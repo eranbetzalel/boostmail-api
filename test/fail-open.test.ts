@@ -5,8 +5,8 @@ import {client, hangingFetch, json} from './helpers';
 
 const ANSWERS = [
     {verdict: 'ok', reason: 'ok', suggestion: null, domain: 'example.com', email_key: 'jane@example.com'},
-    {verdict: 'suggest', reason: 'typo_domain', suggestion: 'gmail.com', domain: 'gmial.com', email_key: 'jane@gmial.com'},
-    {verdict: 'reject', reason: 'disposable_domain', suggestion: null, domain: 'throwaway.example', email_key: 'jane@throwaway.example'},
+    {verdict: 'suggest', reason: 'typo_domain', suggestion: 'example.org', domain: 'example.net', email_key: 'jane@example.net'},
+    {verdict: 'reject', reason: 'disposable_domain', suggestion: null, domain: 'example.com', email_key: 'jane@example.com'},
 ];
 
 const failing = (respond: () => Promise<Response>): typeof fetch => respond;
