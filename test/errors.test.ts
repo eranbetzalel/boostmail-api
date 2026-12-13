@@ -132,7 +132,7 @@ describe('timeouts, aborts and network errors (AC4)', () => {
     test('an already aborted signal never calls fetch', async () => {
         const {calls, fetch} = recordingFetch();
         const error = await caught(client(fetch).segments.list(undefined, {signal: AbortSignal.abort()}));
-        expect(error).toMatchObject({timedOut: false});
+        expect(error).toMatchObject({timedOut: false, aborted: true});
         expect(calls).toHaveLength(0);
     });
 
@@ -140,7 +140,8 @@ describe('timeouts, aborts and network errors (AC4)', () => {
         const failure = new TypeError('fetch failed');
         const error = await caught(client((() => Promise.reject(failure))).segments.list());
         expect(error).toBeInstanceOf(BoostMailConnectionError);
-        expect(error).toMatchObject({timedOut: false, cause: failure});
+        expect(error).toMatchObject({timedOut: false, cause: {name: 'TypeError', message: 'fetch failed'}});
+        expect((error as Error).cause).not.toBe(failure);
     });
 
     test('a fetch that throws synchronously is a BoostMailConnectionError too', async () => {

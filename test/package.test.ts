@@ -10,6 +10,7 @@ const pkg = JSON.parse(readFileSync(join(__dirname, '..', 'package.json'), 'utf8
     main: string;
     types: string;
     files: string[];
+    exports: unknown;
     dependencies?: Record<string, string>;
     scripts: Record<string, string>;
     repository: {url: string};
@@ -40,5 +41,9 @@ describe('package.json (AC5)', () => {
         expect(pkg.main).toBe('dist/index.js');
         expect(pkg.types).toBe('dist/index.d.ts');
         expect(pkg.files).toEqual(['dist']);
+        expect(pkg.exports).toEqual({
+            '.': {types: './dist/index.d.ts', default: './dist/index.js'},
+            './package.json': './package.json',
+        });
     });
 });

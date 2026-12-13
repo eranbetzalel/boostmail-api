@@ -1,6 +1,7 @@
 import {BoostMail} from '../src';
 
-export const API_KEY = 'bm_live_test_0123456789abcdef';
+//  A made-up key for tests; it was never valid anywhere.
+export const API_KEY = 'bm_live_test_0123456789abcdef'; // gitleaks:allow
 
 export interface RecordedCall {
     url: string;

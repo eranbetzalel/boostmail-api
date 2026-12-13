@@ -66,10 +66,11 @@ describe('the key never reaches an error (review finding 1)', () => {
         expect(serialized(result)).not.toContain(API_KEY);
     });
 
-    test('a cause without the key is kept as it is', async () => {
-        const failure = new TypeError('fetch failed');
+    test('a cause without the key is copied with its name, message and code', async () => {
+        const failure = new TypeError('fetch failed', {cause: Object.assign(new Error('connect ECONNREFUSED'), {code: 'ECONNREFUSED'})});
         const error = await caught(client((() => Promise.reject(failure))).segments.list());
-        expect((error as Error).cause).toBe(failure);
+        expect((error as Error).cause).toMatchObject({name: 'TypeError', message: 'fetch failed',
+            cause: {message: 'connect ECONNREFUSED', code: 'ECONNREFUSED'}});
     });
 });
 

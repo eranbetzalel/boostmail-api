@@ -46,7 +46,7 @@ CommonJS works the same way: `const {BoostMail} = require('@adperfect/boostmail-
 | Option | Default | |
 |---|---|---|
 | `apiKey` | (required) | Your API key (`bm_live_...`). Sent as `Authorization: Bearer <key>`; never put on an error or on the client object. |
-| `baseUrl` | `https://api.boostmail.app/v1` | Used as given; a trailing `/` is ignored. |
+| `baseUrl` | `https://api.boostmail.app/v1` | An absolute `https` (or, for a local test server, `http`) URL with no query; a trailing `/` is ignored. An empty string means the default. |
 | `timeoutMs` | `10000` | Covers the whole request, including reading the response. |
 | `fetch` | global `fetch` | A custom `fetch` implementation. |
 
@@ -102,7 +102,8 @@ do {
 ### Transactional email and idempotency
 
 `transactional.send` requires an `idempotencyKey`: a value you generate and keep for that one message (an order id
-plus the message type, or a UUID). It is sent as a header, so it must be printable text with no line breaks. If a send fails on the network or times out, retry with the same key: BoostMail
+plus the message type, or a UUID). It is sent as a header, so it must be ASCII or Latin-1 text with no line breaks (ASCII is safest). If a send fails on the
+network or times out, retry with the same key: BoostMail
 returns the first receipt instead of sending twice. The client never invents a key and never retries on its own.
 
 ```ts
@@ -147,8 +148,8 @@ if (result.verdict === 'suggest') {
 }
 ```
 
-`cause` is `timeout`, `network`, `aborted`, `rate_limited` (429), `server_error` (5xx, or an answer that was not
-JSON), `client_error` (another 4xx: for example a revoked key or one without `emails:validate`; worth an alert, since
+`cause` is `timeout`, `network`, `aborted`, `rate_limited` (429), `server_error` (5xx, or a success answer that was
+not JSON or not a validation answer), `client_error` (another 4xx: for example a revoked key or one without `emails:validate`; worth an alert, since
 it does not fix itself) or `unexpected` (any other status, or anything else that went wrong).
 
 ## Errors
@@ -163,9 +164,13 @@ Every error the client throws extends `BoostMailError`.
   - A body that is not BoostMail's error format gives `code: 'http_<status>'`; a success answer whose body is not
     JSON gives `code: 'invalid_response'`.
 - `BoostMailConnectionError`: no answer arrived. `timedOut` is `true` when the client's timeout ended the request,
-  `aborted` when your `signal` did; otherwise the network failed. `cause` holds the underlying error.
+  `aborted` when your `signal` did; otherwise the network failed. `cause` holds a copy of the underlying error (its
+  name, message and `code`, and its own `cause`), never the original object.
+- A plain `BoostMailError`: an argument was wrong (an empty id, a missing idempotency key, a body that cannot be
+  sent as JSON), before any request.
 
-Any text in an error that contains your API key is redacted to `[redacted]`.
+Any text in an error that contains your API key is redacted to `[redacted]`. The client does not follow redirects:
+a 3xx answer is a `BoostMailApiError` with `code: 'http_3xx'`, so your key and request body only go to `baseUrl`.
 
 ```ts
 import {BoostMailApiError} from '@adperfect/boostmail-api';
@@ -204,14 +209,22 @@ in the document has no client method.
 
 Versions follow semver; while the version is `0.x`, a breaking change bumps the minor version.
 
-Once, before the first release: on npmjs.com, the package's owner configures trusted publishing for this repository
-and the `release.yml` workflow (environment `npm`).
+The release workflow publishes only a commit that is on `main`. It authenticates to npm through trusted publishing,
+which npm can only set up for a package that already exists. So the first release is set up once by hand:
+
+1. On npmjs.com, the owner of the `adperfect` organization creates a granular access token that can publish to it,
+   expiring in a few days, and stores it as the `NPM_TOKEN` secret of this repository's `npm` environment.
+2. Publish the first release as below; the workflow uses the token, with provenance.
+3. On the package's settings page on npmjs.com, add a trusted publisher: this repository, workflow `release.yml`,
+   environment `npm`, allowing `npm publish`. Then delete the `NPM_TOKEN` secret and the token.
+
+Every release:
 
 1. In a pull request, set the new version in `package.json` and `src/version.ts` (a test keeps them equal), and
    update `openapi/openapi.json` if the API changed.
 2. After it merges, publish a GitHub release tagged `v<version>` from `main`, with release notes.
 3. The release workflow builds the release's own commit, checks the tag against `package.json`, runs every check, and
-   publishes to npm through npm trusted publishing, with provenance that links the npm package to the exact commit and
+   publishes the packed tarball to npm from a separate job, with provenance that links the npm package to the exact commit and
    workflow that built it.
 
 ## License

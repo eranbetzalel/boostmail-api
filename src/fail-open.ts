@@ -1,5 +1,5 @@
 import type {BoostMail} from './client';
-import {BoostMailApiError, BoostMailConnectionError} from './errors';
+import {BoostMailApiError, BoostMailConnectionError, BoostMailError} from './errors';
 import type {EmailValidation} from './types';
 
 /** The fail-open helper's default time budget. */
@@ -11,7 +11,7 @@ export const FAIL_OPEN_TIMEOUT_MS = 1500;
  * - `network`: the request failed before an answer (DNS, connection reset, ...).
  * - `aborted`: the caller's signal aborted the request.
  * - `rate_limited`: 429; see `error.retryAfterSeconds`.
- * - `server_error`: 5xx, or a 2xx whose body was not JSON.
+ * - `server_error`: 5xx, or a 2xx whose body was not JSON or not a validation answer.
  * - `client_error`: another 4xx, such as a wrong API key (401), a key without `emails:validate` (403) or an
  *   address longer than 320 characters (422). Worth an alert: it does not fix itself.
  * - `unexpected`: anything else (another status, or something other than a client error was thrown).
@@ -40,6 +40,14 @@ export interface FailOpenOptions {
     timeoutMs?: number | undefined;
     /** Aborts the call early; the result is then `{verdict: "unknown", cause: "aborted"}`. */
     signal?: AbortSignal | undefined;
+}
+
+const VERDICTS: ReadonlySet<unknown> = new Set(['ok', 'suggest', 'reject']);
+
+/** True when a 2xx body is a validation answer: an object whose verdict is one the API documents. */
+function isAnswer(value: unknown): value is EmailValidation {
+    return typeof value === 'object' && value !== null && !Array.isArray(value)
+        && VERDICTS.has((value as {verdict?: unknown}).verdict);
 }
 
 function causeOf(error: unknown): FailOpenCause {
@@ -74,10 +82,19 @@ export async function validateEmailFailOpen(
     options?: FailOpenOptions,
 ): Promise<FailOpenEmailValidation> {
     try {
-        return await client.emails.validate(email, {
+        const answer = await client.emails.validate(email, {
             timeoutMs: options?.timeoutMs ?? FAIL_OPEN_TIMEOUT_MS,
             signal: options?.signal,
         });
+        if (isAnswer(answer)) {
+            return answer;
+        }
+        //  A wrong baseUrl or a proxy page that happens to be JSON: count it instead of accepting it silently.
+        return {
+            verdict: 'unknown',
+            cause: 'server_error',
+            error: new BoostMailError('BoostMail answered POST /emails/validate with a body that is not a validation answer'),
+        };
     } catch (error) {
         let cause: FailOpenCause = 'unexpected';
         try {

@@ -28,7 +28,10 @@ export const DEFAULT_TIMEOUT_MS = 10_000;
 export interface BoostMailOptions {
     /** An API key (`bm_live_...`) created in the BoostMail dashboard. */
     apiKey: string;
-    /** Defaults to `https://api.boostmail.app/v1`. Used as given; a trailing `/` is ignored. */
+    /**
+     * Defaults to `https://api.boostmail.app/v1` (also when empty). An absolute `http` or `https` URL with no query or
+     * fragment, used as given; a trailing `/` is ignored.
+     */
     baseUrl?: string | undefined;
     /** Per-request timeout in milliseconds, covering the whole call including the response body. Defaults to 10,000. */
     timeoutMs?: number | undefined;
@@ -80,6 +83,38 @@ const PRINTABLE_NO_SPACE = /^[\x21-\x7e]+$/;
 const FIELD_VALUE = /^[\x21-\x7e\x80-\xff](?:[\x20-\x7e\x80-\xff\t]*[\x21-\x7e\x80-\xff])?$/;
 //  setTimeout's largest delay; a larger one fires after 1 ms.
 const MAX_TIMEOUT_MS = 2_147_483_647;
+//  How deep the client copies parsed error details and error causes; anything deeper is dropped.
+const MAX_COPY_DEPTH = 16;
+const MAX_CAUSE_DEPTH = 4;
+
+function validBaseUrl(value: unknown): string {
+    const base = value === undefined || value === '' ? DEFAULT_BASE_URL : value;
+    let url: URL | undefined;
+    try {
+        url = typeof base === 'string' ? new URL(base) : undefined;
+    } catch {
+        url = undefined;
+    }
+    //  Never echo the value: a URL may carry credentials.
+    if (typeof base !== 'string' || url === undefined || (url.protocol !== 'https:' && url.protocol !== 'http:')
+        || url.search !== '' || url.hash !== '' || base.includes('?') || base.includes('#')) {
+        throw new BoostMailError('baseUrl must be an absolute http or https URL with no query or fragment');
+    }
+    return base.replace(/\/+$/, '');
+}
+
+/** True when `value` can be listened to like an AbortSignal. */
+function isSignal(value: unknown): value is AbortSignal {
+    return typeof value === 'object' && value !== null
+        && typeof (value as AbortSignal).addEventListener === 'function'
+        && typeof (value as AbortSignal).removeEventListener === 'function'
+        && typeof (value as AbortSignal).aborted === 'boolean';
+}
+
+/** Sets an own, enumerable property, so a name such as `__proto__` never reaches the prototype setter. */
+function setOwn(target: Record<string, unknown>, key: string, value: unknown): void {
+    Object.defineProperty(target, key, {value, enumerable: true, writable: true, configurable: true});
+}
 
 function positiveTimeout(value: number, name: string): number {
     if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0 || value > MAX_TIMEOUT_MS) {
@@ -120,26 +155,41 @@ type Redact = (text: string) => string;
 function headerRecord(headers: Headers, redact: Redact): Record<string, string> {
     const record: Record<string, string> = {};
     headers.forEach((value, key) => {
-        record[key] = redact(value);
+        setOwn(record, redact(key), redact(value));
     });
     return record;
 }
 
-/** True when `secret` appears in `value` or in its own properties, a few levels deep. */
-function mentions(value: unknown, secret: string, depth = 0, seen = new Set<unknown>()): boolean {
-    if (typeof value === 'string') {
-        return value.includes(secret);
-    }
-    if (value === null || typeof value !== 'object' || depth > 4 || seen.has(value)) {
-        return false;
-    }
-    seen.add(value);
+/**
+ * A plain copy of a thrown value for an error's `cause`: its name, message and `code`, and its own `cause` a few
+ * levels down, all redacted. The value itself is never kept, so nothing it references (a request, its headers) can
+ * carry the key into a log.
+ */
+function causeCopy(value: unknown, redact: Redact, depth = 0): Error {
+    let name = 'Error';
+    let message: string;
+    let code: unknown;
+    let inner: unknown;
     try {
-        return Object.getOwnPropertyNames(value)
-            .some((name) => mentions((value as Record<string, unknown>)[name], secret, depth + 1, seen));
+        if (value instanceof Error) {
+            name = String(value.name);
+            message = String(value.message);
+            code = (value as {code?: unknown}).code;
+            inner = value.cause;
+        } else {
+            message = String(value);
+        }
     } catch {
-        return false;
+        message = 'An error that could not be read';
     }
+    const copy = depth < MAX_CAUSE_DEPTH && inner !== undefined
+        ? new Error(redact(message), {cause: causeCopy(inner, redact, depth + 1)})
+        : new Error(redact(message));
+    copy.name = redact(name);
+    if (typeof code === 'string' || typeof code === 'number') {
+        setOwn(copy as unknown as Record<string, unknown>, 'code', typeof code === 'string' ? redact(code) : code);
+    }
+    return copy;
 }
 
 const NOT_JSON = Symbol('not-json');
@@ -156,18 +206,21 @@ function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-/** Redacts every string and property name in a parsed JSON value. */
-function redactJson(value: unknown, redact: Redact): unknown {
+/** Redacts every string and property name in a parsed JSON value; levels below MAX_COPY_DEPTH become null. */
+function redactJson(value: unknown, redact: Redact, depth = 0): unknown {
     if (typeof value === 'string') {
         return redact(value);
     }
+    if (value !== null && typeof value === 'object' && depth >= MAX_COPY_DEPTH) {
+        return null;
+    }
     if (Array.isArray(value)) {
-        return value.map((item) => redactJson(item, redact));
+        return value.map((item) => redactJson(item, redact, depth + 1));
     }
     if (isRecord(value)) {
         const copy: Record<string, unknown> = {};
         for (const [key, item] of Object.entries(value)) {
-            copy[redact(key)] = redactJson(item, redact);
+            setOwn(copy, redact(key), redactJson(item, redact, depth + 1));
         }
         return copy;
     }
@@ -248,7 +301,7 @@ export class BoostMail {
             //  Never echo the key: a key with a stray newline would otherwise surface inside fetch's own header error.
             throw new BoostMailError('apiKey must be a non-empty string of printable characters with no spaces');
         }
-        const baseUrl = (options.baseUrl ?? DEFAULT_BASE_URL).replace(/\/+$/, '');
+        const baseUrl = validBaseUrl(options.baseUrl);
         const defaultTimeoutMs = positiveTimeout(options.timeoutMs ?? DEFAULT_TIMEOUT_MS, 'timeoutMs');
         const fetchImpl = options.fetch ?? globalThis.fetch;
         if (typeof fetchImpl !== 'function') {
@@ -257,22 +310,16 @@ export class BoostMail {
 
         //  The key lives only in this closure, never on the instance, so logging the client cannot print it, and any
         //  text that reaches an error is passed through `redact` first.
-        const redact: Redact = (text) => text.split(apiKey).join('[redacted]');
-        const safeCause = (error: unknown): unknown => {
-            if (!mentions(error, apiKey)) {
-                return error;
-            }
-            const message = error instanceof Error ? error.message : String(error);
-            const replacement = new Error(redact(message));
-            replacement.name = error instanceof Error ? redact(error.name) : 'Error';
-            return replacement;
-        };
+        const redact: Redact = (text) => String(text).split(apiKey).join('[redacted]');
         //  `spec` may be a function so that argument checks (ids, the idempotency key) reject the returned promise
         //  instead of throwing synchronously.
         const request = async <T>(spec: Call | (() => Call), requestOptions: RequestOptions | undefined): Promise<T> => {
             const call = typeof spec === 'function' ? spec() : spec;
             const timeoutMs = positiveTimeout(requestOptions?.timeoutMs ?? defaultTimeoutMs, 'timeoutMs');
             const callerSignal = requestOptions?.signal;
+            if (callerSignal !== undefined && !isSignal(callerSignal)) {
+                throw new BoostMailError('options.signal must be an AbortSignal');
+            }
             const search = new URLSearchParams();
             for (const [key, value] of Object.entries(call.query ?? {})) {
                 if (value !== undefined) {
@@ -286,8 +333,16 @@ export class BoostMail {
                 'user-agent': `boostmail-api-node/${VERSION}`,
                 ...call.headers,
             };
+            let payload: string | null = null;
             if (call.body !== undefined) {
                 headers['content-type'] = 'application/json';
+                try {
+                    payload = JSON.stringify(call.body);
+                } catch (error) {
+                    //  A BigInt or a circular object: no retry can fix it, so it is not a connection error.
+                    throw new BoostMailError(`The ${call.method} ${call.path} request body cannot be sent as JSON`,
+                        {cause: causeCopy(error, redact)});
+                }
             }
 
             //  Race the whole request (fetch and body) against the timer and the caller's signal, so a transport that
@@ -321,8 +376,10 @@ export class BoostMail {
                         const answer = await fetchImpl(url, {
                             method: call.method,
                             headers,
-                            body: call.body === undefined ? null : JSON.stringify(call.body),
+                            body: payload,
                             signal: controller.signal,
+                            //  A redirect would re-send the body (an address) elsewhere; it surfaces as http_3xx.
+                            redirect: 'manual',
                         });
                         return {answer, answerText: await answer.text()};
                     })();
@@ -341,7 +398,7 @@ export class BoostMail {
                     throw new BoostMailConnectionError(message, {
                         timedOut: how === 'timeout',
                         aborted: how === 'caller',
-                        cause: safeCause(error),
+                        cause: causeCopy(error, redact),
                     });
                 }
                 const body = parseJson(text);
@@ -391,8 +448,8 @@ export class BoostMail {
             send: (body, o) => request(() => {
                 const idempotencyKey = o?.idempotencyKey;
                 if (typeof idempotencyKey !== 'string' || !FIELD_VALUE.test(idempotencyKey)) {
-                    throw new BoostMailError('transactional.send needs options.idempotencyKey: a non-empty string of printable'
-                        + ' characters, with no control characters and no leading or trailing whitespace');
+                    throw new BoostMailError('transactional.send needs options.idempotencyKey: a non-empty string of ASCII or'
+                        + ' Latin-1 characters, with no control characters and no leading or trailing whitespace');
                 }
                 return {method: 'POST', path: '/transactional/send', body, headers: {'idempotency-key': idempotencyKey}};
             }, o),
