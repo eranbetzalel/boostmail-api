@@ -41,6 +41,21 @@ describe('the key never reaches an error (review finding 1)', () => {
         expect(serialized(error)).not.toContain(API_KEY);
     });
 
+    test('nested detail values and property names are redacted too', async () => {
+        const {fetch} = recordingFetch(() => json(400, {error: {code: 'invalid_request', message: 'Bad request',
+            details: [{field: 'x', code: 'y', message: 'z', context: {authorization: `Bearer ${API_KEY}`, [API_KEY]: [API_KEY]}}]}}));
+        const error = await caught(client(fetch).segments.list()) as BoostMailApiError;
+        expect(serialized(error)).not.toContain(API_KEY);
+        expect(JSON.stringify(error.details)).toContain('Bearer [redacted]');
+    });
+
+    test('a fetch failure whose name carries the key is redacted', async () => {
+        const failure = new TypeError('connect failed');
+        failure.name = `Fail ${API_KEY}`;
+        const error = await caught(client((() => Promise.reject(failure))).segments.list());
+        expect(serialized(error)).not.toContain(API_KEY);
+    });
+
     test('a fetch failure that carries the request headers is replaced by a redacted cause', async () => {
         const failure = Object.assign(new TypeError(`connect failed for Bearer ${API_KEY}`), {request: {headers: {authorization: `Bearer ${API_KEY}`}}});
         const error = await caught(client((() => Promise.reject(failure))).segments.list());
@@ -116,6 +131,12 @@ describe('the fail-open helper never rejects (review findings 3 and 4)', () => {
         expect(result).toMatchObject({verdict: 'unknown', cause: 'unexpected'});
     });
 
+    test('invalid_response on an error status is not server_error', async () => {
+        const {fetch} = recordingFetch(() => json(404, {error: {code: 'invalid_response', message: 'odd', details: []}}));
+        const result = await validateEmailFailOpen(client(fetch), 'jane@example.com');
+        expect(result).toMatchObject({verdict: 'unknown', cause: 'client_error'});
+    });
+
     test('a 3xx answer is unexpected, not client_error', async () => {
         const {fetch} = recordingFetch(() => new Response(null, {status: 302}));
         const result = await validateEmailFailOpen(client(fetch), 'jane@example.com');
@@ -138,13 +159,13 @@ describe('Retry-After (review finding 5)', () => {
 });
 
 describe('idempotency keys are HTTP field values (review finding 6)', () => {
-    test('inner spaces are allowed and sent unchanged', async () => {
+    test.each(['order 1001', 'caf\u00e9-1001'])('%j is allowed and sent unchanged', async (key) => {
         const {calls, fetch} = recordingFetch();
-        await client(fetch).transactional.send({campaign_id: 'cmp_1', email: 'jane@example.com'}, {idempotencyKey: 'order 1001'});
-        expect(calls[0]?.headers['idempotency-key']).toBe('order 1001');
+        await client(fetch).transactional.send({campaign_id: 'cmp_1', email: 'jane@example.com'}, {idempotencyKey: key});
+        expect(calls[0]?.headers['idempotency-key']).toBe(key);
     });
 
-    test.each(['order\n1001', ' order-1001', 'order-1001 ', 'order\u00001001'])('%j is rejected before any request', async (key) => {
+    test.each(['order\n1001', ' order-1001', 'order-1001 ', 'order\u00001001', 'order-\u20ac'])('%j is rejected before any request', async (key) => {
         const {calls, fetch} = recordingFetch();
         await expect(client(fetch).transactional.send({campaign_id: 'cmp_1', email: 'jane@example.com'}, {idempotencyKey: key}))
             .rejects.toBeInstanceOf(BoostMailError);

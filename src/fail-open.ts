@@ -50,10 +50,11 @@ function causeOf(error: unknown): FailOpenCause {
         if (error.status === 429) {
             return 'rate_limited';
         }
-        if (error.status >= 500 || error.code === 'invalid_response') {
+        const ok = error.status >= 200 && error.status <= 299;
+        if ((error.status >= 500 && error.status <= 599) || (ok && error.code === 'invalid_response')) {
             return 'server_error';
         }
-        if (error.status >= 400) {
+        if (error.status >= 400 && error.status <= 499) {
             return 'client_error';
         }
     }

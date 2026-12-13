@@ -5,7 +5,7 @@ import {client, hangingFetch, json} from './helpers';
 
 const ANSWERS = [
     {verdict: 'ok', reason: 'ok', suggestion: null, domain: 'example.com', email_key: 'jane@example.com'},
-    {verdict: 'suggest', reason: 'typo_domain', suggestion: 'example.org', domain: 'example.net', email_key: 'jane@example.net'},
+    {verdict: 'suggest', reason: 'typo_domain', suggestion: 'example.org', domain: 'example.com', email_key: 'jane.typo@example.com'},
     {verdict: 'reject', reason: 'disposable_domain', suggestion: null, domain: 'example.com', email_key: 'jane@example.com'},
 ];
 

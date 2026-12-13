@@ -107,22 +107,22 @@ describe('transactional idempotency (AC6)', () => {
 
 describe('emails (AC7, client part)', () => {
     test('validate sends {email} and returns the answer unchanged', async () => {
-        const answer = {verdict: 'suggest', reason: 'typo_domain', suggestion: 'example.org', domain: 'example.net', email_key: 'jane@example.net'};
+        const answer = {verdict: 'suggest', reason: 'typo_domain', suggestion: 'example.org', domain: 'example.com', email_key: 'jane.typo@example.com'};
         const {calls, fetch} = recordingFetch(() => json(200, answer));
-        expect(await client(fetch).emails.validate('jane@example.net')).toEqual(answer);
+        expect(await client(fetch).emails.validate('jane.typo@example.com')).toEqual(answer);
         expect(calls[0]?.url).toBe('https://api.boostmail.app/v1/emails/validate');
-        expect(calls[0]?.body).toEqual({email: 'jane@example.net'});
+        expect(calls[0]?.body).toEqual({email: 'jane.typo@example.com'});
     });
 
     test('validateBatch sends {emails} and returns the answer unchanged', async () => {
         const answer = {results: [
             {email: 'a@example.com', verdict: 'ok', reason: 'ok', suggestion: null, domain: 'example.com', email_key: 'a@example.com'},
-            {email: 'b@example.net', verdict: 'suggest', reason: 'typo_domain', suggestion: 'example.org', domain: 'example.net', email_key: 'b@example.net'},
+            {email: 'b@example.com', verdict: 'suggest', reason: 'typo_domain', suggestion: 'example.org', domain: 'example.com', email_key: 'b@example.com'},
         ]};
         const {calls, fetch} = recordingFetch(() => json(200, answer));
-        expect(await client(fetch).emails.validateBatch(['a@example.com', 'b@example.net'])).toEqual(answer);
+        expect(await client(fetch).emails.validateBatch(['a@example.com', 'b@example.com'])).toEqual(answer);
         expect(calls[0]?.url).toBe('https://api.boostmail.app/v1/emails/validate-batch');
-        expect(calls[0]?.body).toEqual({emails: ['a@example.com', 'b@example.net']});
+        expect(calls[0]?.body).toEqual({emails: ['a@example.com', 'b@example.com']});
     });
 });
 

@@ -75,9 +75,9 @@ interface Call {
 }
 
 const PRINTABLE_NO_SPACE = /^[\x21-\x7e]+$/;
-//  An HTTP field value that the header carries unchanged: printable ASCII, inner spaces and tabs allowed, no leading
-//  or trailing whitespace (which Headers would trim) and no control characters.
-const FIELD_VALUE = /^[\x21-\x7e](?:[\x20-\x7e\t]*[\x21-\x7e])?$/;
+//  An HTTP field value that the header carries unchanged: printable ASCII or Latin-1, inner spaces and tabs allowed,
+//  no leading or trailing whitespace (which Headers would trim) and no control characters.
+const FIELD_VALUE = /^[\x21-\x7e\x80-\xff](?:[\x20-\x7e\x80-\xff\t]*[\x21-\x7e\x80-\xff])?$/;
 //  setTimeout's largest delay; a larger one fires after 1 ms.
 const MAX_TIMEOUT_MS = 2_147_483_647;
 
@@ -156,20 +156,26 @@ function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function redactDetails(details: unknown, redact: Redact): ErrorDetail[] {
-    if (!Array.isArray(details)) {
-        return [];
+/** Redacts every string and property name in a parsed JSON value. */
+function redactJson(value: unknown, redact: Redact): unknown {
+    if (typeof value === 'string') {
+        return redact(value);
     }
-    return details.map((detail) => {
-        if (!isRecord(detail)) {
-            return detail as ErrorDetail;
-        }
+    if (Array.isArray(value)) {
+        return value.map((item) => redactJson(item, redact));
+    }
+    if (isRecord(value)) {
         const copy: Record<string, unknown> = {};
-        for (const [key, value] of Object.entries(detail)) {
-            copy[key] = typeof value === 'string' ? redact(value) : value;
+        for (const [key, item] of Object.entries(value)) {
+            copy[redact(key)] = redactJson(item, redact);
         }
-        return copy as ErrorDetail;
-    });
+        return copy;
+    }
+    return value;
+}
+
+function redactDetails(details: unknown, redact: Redact): ErrorDetail[] {
+    return Array.isArray(details) ? (redactJson(details, redact) as ErrorDetail[]) : [];
 }
 
 function apiError(response: Response, body: unknown, redact: Redact): BoostMailApiError {
@@ -258,7 +264,7 @@ export class BoostMail {
             }
             const message = error instanceof Error ? error.message : String(error);
             const replacement = new Error(redact(message));
-            replacement.name = error instanceof Error ? error.name : 'Error';
+            replacement.name = error instanceof Error ? redact(error.name) : 'Error';
             return replacement;
         };
         //  `spec` may be a function so that argument checks (ids, the idempotency key) reject the returned promise
