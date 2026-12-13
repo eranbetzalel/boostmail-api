@@ -1,0 +1,4180 @@
+{
+  "components": {
+    "schemas": {
+      "Paginated": {
+        "properties": {
+          "data": {
+            "description": "Page items",
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "next_cursor": {
+            "examples": [
+              "eyJsYXN0X2lkIjoiNTA3ZjEifQ"
+            ],
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "data",
+          "next_cursor"
+        ],
+        "type": "object"
+      },
+      "V1CampaignDto": {
+        "properties": {
+          "created_at": {
+            "examples": [
+              "2026-01-15T09:30:00.000Z"
+            ],
+            "format": "date-time",
+            "type": "string"
+          },
+          "from_email": {
+            "examples": [
+              "sender@example.com"
+            ],
+            "format": "email",
+            "type": "string"
+          },
+          "from_name": {
+            "examples": [
+              "Ada Lovelace"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "examples": [
+              "507f1f77bcf86cd799439011"
+            ],
+            "type": "string"
+          },
+          "locale": {
+            "examples": [
+              "en-US"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "examples": [
+              "Summer Sale"
+            ],
+            "type": "string"
+          },
+          "segment_ids": {
+            "items": {
+              "examples": [
+                "507f1f77bcf86cd799439012"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "status": {
+            "examples": [
+              "draft"
+            ],
+            "type": "string"
+          },
+          "template_id": {
+            "examples": [
+              "507f1f77bcf86cd799439011"
+            ],
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "updated_at": {
+            "examples": [
+              "2026-01-15T09:30:00.000Z"
+            ],
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "created_at",
+          "from_email",
+          "from_name",
+          "id",
+          "locale",
+          "name",
+          "segment_ids",
+          "status",
+          "template_id",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "V1CampaignReportDto": {
+        "properties": {
+          "activity_window": {
+            "$ref": "#/components/schemas/V1ReportActivityWindowDto"
+          },
+          "breakdowns": {
+            "$ref": "#/components/schemas/V1ReportBreakdownsDto"
+          },
+          "campaign_id": {
+            "examples": [
+              "507f1f77bcf86cd799439011"
+            ],
+            "type": "string"
+          },
+          "clicks": {
+            "$ref": "#/components/schemas/V1ReportEngagementDto"
+          },
+          "deliverability": {
+            "$ref": "#/components/schemas/V1ReportDeliverabilityDto"
+          },
+          "events": {
+            "$ref": "#/components/schemas/V1ReportEventsDto"
+          },
+          "first_sent_at": {
+            "examples": [
+              "2026-11-02T14:00:00.000Z"
+            ],
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "generated_at": {
+            "examples": [
+              "2026-11-09T10:15:00.000Z"
+            ],
+            "format": "date-time",
+            "type": "string"
+          },
+          "hour_weekday": {
+            "$ref": "#/components/schemas/V1ReportHourWeekdayDto"
+          },
+          "include_opted_out": {
+            "examples": [
+              false
+            ],
+            "type": "boolean"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/V1ReportLinkDto"
+            },
+            "type": "array"
+          },
+          "links_omitted": {
+            "examples": [
+              0
+            ],
+            "type": "integer"
+          },
+          "metrics": {
+            "$ref": "#/components/schemas/V1ReportMetricsDto"
+          },
+          "name": {
+            "examples": [
+              "November newsletter"
+            ],
+            "type": "string"
+          },
+          "notes": {
+            "items": {
+              "examples": [
+                "Gmail Postmaster figures are not included (ADP-810)."
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "opens": {
+            "$ref": "#/components/schemas/V1ReportEngagementDto"
+          },
+          "status": {
+            "examples": [
+              "completed"
+            ],
+            "type": "string"
+          },
+          "timeline": {
+            "$ref": "#/components/schemas/V1ReportTimelineDto"
+          }
+        },
+        "required": [
+          "activity_window",
+          "breakdowns",
+          "campaign_id",
+          "clicks",
+          "deliverability",
+          "events",
+          "first_sent_at",
+          "generated_at",
+          "hour_weekday",
+          "include_opted_out",
+          "links",
+          "links_omitted",
+          "metrics",
+          "name",
+          "notes",
+          "opens",
+          "status",
+          "timeline"
+        ],
+        "type": "object"
+      },
+      "V1CampaignSendReceiptDto": {
+        "properties": {
+          "status": {
+            "examples": [
+              "sending"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "type": "object"
+      },
+      "V1CampaignStatsDto": {
+        "properties": {
+          "campaign_id": {
+            "examples": [
+              "507f1f77bcf86cd799439011"
+            ],
+            "type": "string"
+          },
+          "clicks": {
+            "examples": [
+              210
+            ],
+            "type": "integer"
+          },
+          "complaints": {
+            "examples": [
+              2
+            ],
+            "type": "integer"
+          },
+          "delivered": {
+            "examples": [
+              1180
+            ],
+            "type": "integer"
+          },
+          "hard_bounces": {
+            "examples": [
+              8
+            ],
+            "type": "integer"
+          },
+          "opens": {
+            "examples": [
+              640
+            ],
+            "type": "integer"
+          },
+          "revenue_cents": {
+            "examples": [
+              48000
+            ],
+            "type": "integer"
+          },
+          "sent": {
+            "examples": [
+              1200
+            ],
+            "type": "integer"
+          },
+          "soft_bounces": {
+            "examples": [
+              12
+            ],
+            "type": "integer"
+          },
+          "unique_clicks": {
+            "examples": [
+              180
+            ],
+            "type": "integer"
+          },
+          "unique_opens": {
+            "examples": [
+              420
+            ],
+            "type": "integer"
+          },
+          "unsubscribes": {
+            "examples": [
+              5
+            ],
+            "type": "integer"
+          }
+        },
+        "required": [
+          "campaign_id",
+          "clicks",
+          "complaints",
+          "delivered",
+          "hard_bounces",
+          "opens",
+          "revenue_cents",
+          "sent",
+          "soft_bounces",
+          "unique_clicks",
+          "unique_opens",
+          "unsubscribes"
+        ],
+        "type": "object"
+      },
+      "V1CreateCampaignBody": {
+        "properties": {
+          "from_email": {
+            "examples": [
+              "sender@example.com"
+            ],
+            "format": "email",
+            "type": "string"
+          },
+          "from_name": {
+            "examples": [
+              "Ada Lovelace"
+            ],
+            "type": "string"
+          },
+          "locale": {
+            "enum": [
+              "de-DE",
+              "en-US",
+              "es-ES",
+              "fr-FR",
+              "he-IL",
+              "it-IT",
+              "pt-PT"
+            ],
+            "examples": [
+              "en-US"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "examples": [
+              "Summer Sale"
+            ],
+            "type": "string"
+          },
+          "segment_ids": {
+            "items": {
+              "examples": [
+                "507f1f77bcf86cd799439012"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "template_id": {
+            "examples": [
+              "507f1f77bcf86cd799439011"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "from_email",
+          "from_name",
+          "name",
+          "segment_ids",
+          "template_id"
+        ],
+        "type": "object"
+      },
+      "V1CreateSubscriberBody": {
+        "properties": {
+          "address1": {
+            "examples": [
+              "123 Main St"
+            ],
+            "type": "string"
+          },
+          "address2": {
+            "examples": [
+              "Apt 4B"
+            ],
+            "type": "string"
+          },
+          "birthdate": {
+            "examples": [
+              "1990-05-01T00:00:00.000Z"
+            ],
+            "format": "date-time",
+            "type": "string"
+          },
+          "city": {
+            "examples": [
+              "San Francisco"
+            ],
+            "type": "string"
+          },
+          "country_code": {
+            "examples": [
+              "US"
+            ],
+            "type": "string"
+          },
+          "created_at": {
+            "examples": [
+              "2026-01-15T09:30:00.000Z"
+            ],
+            "format": "date-time",
+            "readOnly": true,
+            "type": "string"
+          },
+          "custom_fields": {
+            "additionalProperties": true,
+            "examples": [
+              {
+                "plan": "pro"
+              }
+            ],
+            "type": "object"
+          },
+          "email": {
+            "examples": [
+              "subscriber@example.com"
+            ],
+            "format": "email",
+            "type": "string"
+          },
+          "first_name": {
+            "examples": [
+              "Ada"
+            ],
+            "type": "string"
+          },
+          "gender": {
+            "enum": [
+              "female",
+              "male",
+              "other"
+            ],
+            "examples": [
+              "female"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "examples": [
+              "507f1f77bcf86cd799439011"
+            ],
+            "readOnly": true,
+            "type": "string"
+          },
+          "income_level": {
+            "enum": [
+              "+150",
+              "-25",
+              "100-150",
+              "25-50",
+              "50-75",
+              "75-100"
+            ],
+            "examples": [
+              "50-75"
+            ],
+            "type": "string"
+          },
+          "interests": {
+            "items": {
+              "examples": [
+                "fitness"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "last_name": {
+            "examples": [
+              "Lovelace"
+            ],
+            "type": "string"
+          },
+          "marketing_consent": {
+            "additionalProperties": true,
+            "examples": [
+              {
+                "email": false
+              }
+            ],
+            "readOnly": true,
+            "type": "object"
+          },
+          "membership_status": {
+            "examples": [
+              "subscribed"
+            ],
+            "readOnly": true,
+            "type": "string"
+          },
+          "phone": {
+            "examples": [
+              "+15551234567"
+            ],
+            "type": "string"
+          },
+          "social_media": {
+            "items": {
+              "$ref": "#/components/schemas/V1SocialMediaDto"
+            },
+            "type": "array"
+          },
+          "state": {
+            "examples": [
+              "CA"
+            ],
+            "type": "string"
+          },
+          "statistics": {
+            "additionalProperties": true,
+            "examples": [
+              {
+                "sent": 42
+              }
+            ],
+            "readOnly": true,
+            "type": "object"
+          },
+          "status": {
+            "examples": [
+              "active"
+            ],
+            "readOnly": true,
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "examples": [
+                "vip"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "timezone": {
+            "examples": [
+              "America/New_York"
+            ],
+            "type": "string"
+          },
+          "updated_at": {
+            "examples": [
+              "2026-01-15T09:30:00.000Z"
+            ],
+            "format": "date-time",
+            "readOnly": true,
+            "type": "string"
+          },
+          "zip": {
+            "examples": [
+              "94105"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "type": "object"
+      },
+      "V1EmailValidationDto": {
+        "properties": {
+          "domain": {
+            "description": "The address's domain, lower-cased; empty when the address has none.",
+            "examples": [
+              "gmial.com"
+            ],
+            "type": "string"
+          },
+          "email_key": {
+            "description": "The address normalized for \"one per person\" checks (case, and dots and +tags where the provider ignores them).",
+            "examples": [
+              "jane@gmial.com"
+            ],
+            "type": "string"
+          },
+          "reason": {
+            "enum": [
+              "allowed_domain",
+              "blocked_domain",
+              "disposable_domain",
+              "invalid_address",
+              "invalid_domain",
+              "no_mail_server",
+              "ok",
+              "typo_domain"
+            ],
+            "examples": [
+              "typo_domain"
+            ],
+            "type": "string"
+          },
+          "suggestion": {
+            "description": "The domain the address probably meant (a domain, not an address), or null.",
+            "examples": [
+              "gmail.com"
+            ],
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "verdict": {
+            "description": "One of `ok` (accept the address), `suggest` (probably a typo: offer `suggestion`) or `reject` (the address cannot receive mail).",
+            "enum": [
+              "ok",
+              "reject",
+              "suggest"
+            ],
+            "examples": [
+              "suggest"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "domain",
+          "email_key",
+          "reason",
+          "suggestion",
+          "verdict"
+        ],
+        "type": "object"
+      },
+      "V1ErrorBodyDto": {
+        "properties": {
+          "code": {
+            "examples": [
+              "validation_failed"
+            ],
+            "type": "string"
+          },
+          "details": {
+            "items": {
+              "$ref": "#/components/schemas/V1ErrorDetailDto"
+            },
+            "type": "array"
+          },
+          "message": {
+            "examples": [
+              "validation_failed"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "details",
+          "message"
+        ],
+        "type": "object"
+      },
+      "V1ErrorDetailDto": {
+        "properties": {
+          "code": {
+            "examples": [
+              "already_exists"
+            ],
+            "type": "string"
+          },
+          "field": {
+            "examples": [
+              "email"
+            ],
+            "type": "string"
+          },
+          "message": {
+            "examples": [
+              "A subscriber with this email already exists"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "field",
+          "message"
+        ],
+        "type": "object"
+      },
+      "V1ErrorEnvelopeDto": {
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/V1ErrorBodyDto"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "type": "object"
+      },
+      "V1ImportFailure": {
+        "properties": {
+          "code": {
+            "examples": [
+              "erased"
+            ],
+            "type": "string"
+          },
+          "index": {
+            "examples": [
+              3
+            ],
+            "type": "number"
+          }
+        },
+        "required": [
+          "code",
+          "index"
+        ],
+        "type": "object"
+      },
+      "V1ImportSubscribersBody": {
+        "properties": {
+          "subscribers": {
+            "items": {
+              "$ref": "#/components/schemas/V1CreateSubscriberBody"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "subscribers"
+        ],
+        "type": "object"
+      },
+      "V1ImportSubscribersResult": {
+        "properties": {
+          "created": {
+            "examples": [
+              92
+            ],
+            "type": "number"
+          },
+          "failed": {
+            "items": {
+              "$ref": "#/components/schemas/V1ImportFailure"
+            },
+            "type": "array"
+          },
+          "skipped": {
+            "examples": [
+              6
+            ],
+            "type": "number"
+          },
+          "total": {
+            "examples": [
+              100
+            ],
+            "type": "number"
+          }
+        },
+        "required": [
+          "created",
+          "failed",
+          "skipped",
+          "total"
+        ],
+        "type": "object"
+      },
+      "V1PatchSubscriberBody": {
+        "properties": {
+          "address1": {
+            "examples": [
+              "123 Main St"
+            ],
+            "type": "string"
+          },
+          "address2": {
+            "examples": [
+              "Apt 4B"
+            ],
+            "type": "string"
+          },
+          "birthdate": {
+            "examples": [
+              "1990-05-01T00:00:00.000Z"
+            ],
+            "format": "date-time",
+            "type": "string"
+          },
+          "city": {
+            "examples": [
+              "San Francisco"
+            ],
+            "type": "string"
+          },
+          "country_code": {
+            "examples": [
+              "US"
+            ],
+            "type": "string"
+          },
+          "created_at": {
+            "examples": [
+              "2026-01-15T09:30:00.000Z"
+            ],
+            "format": "date-time",
+            "readOnly": true,
+            "type": "string"
+          },
+          "custom_fields": {
+            "additionalProperties": true,
+            "examples": [
+              {
+                "plan": "pro"
+              }
+            ],
+            "type": "object"
+          },
+          "email": {
+            "examples": [
+              "subscriber@example.com"
+            ],
+            "format": "email",
+            "type": "string"
+          },
+          "first_name": {
+            "examples": [
+              "Ada"
+            ],
+            "type": "string"
+          },
+          "gender": {
+            "enum": [
+              "female",
+              "male",
+              "other"
+            ],
+            "examples": [
+              "female"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "examples": [
+              "507f1f77bcf86cd799439011"
+            ],
+            "readOnly": true,
+            "type": "string"
+          },
+          "income_level": {
+            "enum": [
+              "+150",
+              "-25",
+              "100-150",
+              "25-50",
+              "50-75",
+              "75-100"
+            ],
+            "examples": [
+              "50-75"
+            ],
+            "type": "string"
+          },
+          "interests": {
+            "items": {
+              "examples": [
+                "fitness"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "last_name": {
+            "examples": [
+              "Lovelace"
+            ],
+            "type": "string"
+          },
+          "marketing_consent": {
+            "additionalProperties": true,
+            "examples": [
+              {
+                "email": false
+              }
+            ],
+            "readOnly": true,
+            "type": "object"
+          },
+          "membership_status": {
+            "examples": [
+              "subscribed"
+            ],
+            "readOnly": true,
+            "type": "string"
+          },
+          "phone": {
+            "examples": [
+              "+15551234567"
+            ],
+            "type": "string"
+          },
+          "social_media": {
+            "items": {
+              "$ref": "#/components/schemas/V1SocialMediaDto"
+            },
+            "type": "array"
+          },
+          "state": {
+            "examples": [
+              "CA"
+            ],
+            "type": "string"
+          },
+          "statistics": {
+            "additionalProperties": true,
+            "examples": [
+              {
+                "sent": 42
+              }
+            ],
+            "readOnly": true,
+            "type": "object"
+          },
+          "status": {
+            "examples": [
+              "active"
+            ],
+            "readOnly": true,
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "examples": [
+                "vip"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "timezone": {
+            "examples": [
+              "America/New_York"
+            ],
+            "type": "string"
+          },
+          "updated_at": {
+            "examples": [
+              "2026-01-15T09:30:00.000Z"
+            ],
+            "format": "date-time",
+            "readOnly": true,
+            "type": "string"
+          },
+          "zip": {
+            "examples": [
+              "94105"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "V1ReportActivityWindowDto": {
+        "properties": {
+          "delivered": {
+            "examples": [
+              1180
+            ],
+            "type": "integer"
+          },
+          "from": {
+            "examples": [
+              null
+            ],
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "delivered",
+          "from"
+        ],
+        "type": "object"
+      },
+      "V1ReportBreakdownEntryDto": {
+        "properties": {
+          "clicks": {
+            "examples": [
+              60
+            ],
+            "type": "integer"
+          },
+          "opens": {
+            "examples": [
+              210
+            ],
+            "type": "integer"
+          },
+          "value": {
+            "examples": [
+              "mobile"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "clicks",
+          "opens",
+          "value"
+        ],
+        "type": "object"
+      },
+      "V1ReportBreakdownsDto": {
+        "properties": {
+          "clients": {
+            "items": {
+              "$ref": "#/components/schemas/V1ReportBreakdownEntryDto"
+            },
+            "type": "array"
+          },
+          "devices": {
+            "items": {
+              "$ref": "#/components/schemas/V1ReportBreakdownEntryDto"
+            },
+            "type": "array"
+          },
+          "operating_systems": {
+            "items": {
+              "$ref": "#/components/schemas/V1ReportBreakdownEntryDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "clients",
+          "devices",
+          "operating_systems"
+        ],
+        "type": "object"
+      },
+      "V1ReportConversionMetricDto": {
+        "properties": {
+          "converters": {
+            "examples": [
+              14
+            ],
+            "type": "integer"
+          },
+          "count": {
+            "examples": [
+              15
+            ],
+            "type": "integer"
+          },
+          "event": {
+            "examples": [
+              "install"
+            ],
+            "type": "string"
+          },
+          "rate": {
+            "examples": [
+              0.0119
+            ],
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "source": {
+            "enum": [
+              "account",
+              "campaign",
+              "default"
+            ],
+            "examples": [
+              "account"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "converters",
+          "count",
+          "event",
+          "rate",
+          "source"
+        ],
+        "type": "object"
+      },
+      "V1ReportCountDto": {
+        "properties": {
+          "total": {
+            "examples": [
+              420
+            ],
+            "type": "integer"
+          },
+          "unique": {
+            "examples": [
+              380
+            ],
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "unique"
+        ],
+        "type": "object"
+      },
+      "V1ReportCurrencySumDto": {
+        "properties": {
+          "currency": {
+            "examples": [
+              "USD"
+            ],
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sum_cents": {
+            "examples": [
+              4995
+            ],
+            "type": "integer"
+          }
+        },
+        "required": [
+          "currency",
+          "sum_cents"
+        ],
+        "type": "object"
+      },
+      "V1ReportDeliverabilityDto": {
+        "properties": {
+          "complaints": {
+            "examples": [
+              2
+            ],
+            "type": "integer"
+          },
+          "delivered": {
+            "examples": [
+              1180
+            ],
+            "type": "integer"
+          },
+          "hard_bounces": {
+            "examples": [
+              8
+            ],
+            "type": "integer"
+          },
+          "sent": {
+            "examples": [
+              1200
+            ],
+            "type": "integer"
+          },
+          "soft_bounces": {
+            "examples": [
+              12
+            ],
+            "type": "integer"
+          },
+          "unsubscribes": {
+            "examples": [
+              5
+            ],
+            "type": "integer"
+          }
+        },
+        "required": [
+          "complaints",
+          "delivered",
+          "hard_bounces",
+          "sent",
+          "soft_bounces",
+          "unsubscribes"
+        ],
+        "type": "object"
+      },
+      "V1ReportEngagementDto": {
+        "properties": {
+          "human": {
+            "$ref": "#/components/schemas/V1ReportCountDto"
+          },
+          "human_unique_rate": {
+            "examples": [
+              0.3221
+            ],
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "machine": {
+            "$ref": "#/components/schemas/V1ReportMachineDto"
+          },
+          "opted_out": {
+            "$ref": "#/components/schemas/V1ReportCountDto"
+          },
+          "total": {
+            "examples": [
+              600
+            ],
+            "type": "integer"
+          },
+          "unique": {
+            "examples": [
+              500
+            ],
+            "type": "integer"
+          }
+        },
+        "required": [
+          "human",
+          "human_unique_rate",
+          "machine",
+          "opted_out",
+          "total",
+          "unique"
+        ],
+        "type": "object"
+      },
+      "V1ReportEventDto": {
+        "properties": {
+          "attributed": {
+            "$ref": "#/components/schemas/V1ReportEventSummaryDto"
+          },
+          "event": {
+            "examples": [
+              "install"
+            ],
+            "type": "string"
+          },
+          "unattributed": {
+            "examples": [
+              40
+            ],
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "attributed",
+          "event",
+          "unattributed"
+        ],
+        "type": "object"
+      },
+      "V1ReportEventSummaryDto": {
+        "properties": {
+          "converters": {
+            "examples": [
+              14
+            ],
+            "type": "integer"
+          },
+          "count": {
+            "examples": [
+              15
+            ],
+            "type": "integer"
+          },
+          "sums": {
+            "items": {
+              "$ref": "#/components/schemas/V1ReportCurrencySumDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "converters",
+          "count",
+          "sums"
+        ],
+        "type": "object"
+      },
+      "V1ReportEventsDto": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/V1ReportEventDto"
+            },
+            "type": "array"
+          },
+          "unattributed_from": {
+            "examples": [
+              "2026-11-02T14:00:00.000Z"
+            ],
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "unattributed_to": {
+            "examples": [
+              "2026-11-09T10:15:00.000Z"
+            ],
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "items",
+          "unattributed_from",
+          "unattributed_to"
+        ],
+        "type": "object"
+      },
+      "V1ReportHourWeekdayDto": {
+        "properties": {
+          "clicks": {
+            "items": {
+              "items": {
+                "examples": [
+                  3
+                ],
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "opens": {
+            "items": {
+              "items": {
+                "examples": [
+                  3
+                ],
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "timezone": {
+            "examples": [
+              "America/New_York"
+            ],
+            "type": "string"
+          },
+          "weekdays": {
+            "items": {
+              "examples": [
+                "Sunday"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "clicks",
+          "opens",
+          "timezone",
+          "weekdays"
+        ],
+        "type": "object"
+      },
+      "V1ReportLinkDto": {
+        "properties": {
+          "human_clicks": {
+            "examples": [
+              140
+            ],
+            "type": "integer"
+          },
+          "human_unique_clicks": {
+            "examples": [
+              120
+            ],
+            "type": "integer"
+          },
+          "link": {
+            "examples": [
+              "https://example.com/sale"
+            ],
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "total_clicks": {
+            "examples": [
+              190
+            ],
+            "type": "integer"
+          }
+        },
+        "required": [
+          "human_clicks",
+          "human_unique_clicks",
+          "link",
+          "total_clicks"
+        ],
+        "type": "object"
+      },
+      "V1ReportMachineDto": {
+        "properties": {
+          "by_reason": {
+            "items": {
+              "$ref": "#/components/schemas/V1ReportMachineReasonDto"
+            },
+            "type": "array"
+          },
+          "total": {
+            "examples": [
+              170
+            ],
+            "type": "integer"
+          },
+          "unique": {
+            "examples": [
+              150
+            ],
+            "type": "integer"
+          }
+        },
+        "required": [
+          "by_reason",
+          "total",
+          "unique"
+        ],
+        "type": "object"
+      },
+      "V1ReportMachineReasonDto": {
+        "properties": {
+          "reason": {
+            "enum": [
+              "apple-mpp",
+              "burst",
+              "honeypot",
+              "rapid-repeat",
+              "scanner-fast",
+              "scanner-open",
+              "scanner-ua",
+              "unspecified"
+            ],
+            "examples": [
+              "apple-mpp"
+            ],
+            "type": "string"
+          },
+          "total": {
+            "examples": [
+              150
+            ],
+            "type": "integer"
+          },
+          "unique": {
+            "examples": [
+              140
+            ],
+            "type": "integer"
+          }
+        },
+        "required": [
+          "reason",
+          "total",
+          "unique"
+        ],
+        "type": "object"
+      },
+      "V1ReportMetricsDto": {
+        "properties": {
+          "conversion": {
+            "$ref": "#/components/schemas/V1ReportConversionMetricDto"
+          },
+          "revenue": {
+            "$ref": "#/components/schemas/V1ReportRevenueMetricDto"
+          }
+        },
+        "required": [
+          "conversion",
+          "revenue"
+        ],
+        "type": "object"
+      },
+      "V1ReportRevenueMetricDto": {
+        "properties": {
+          "count": {
+            "examples": [
+              5
+            ],
+            "type": "integer"
+          },
+          "currency": {
+            "examples": [
+              "USD"
+            ],
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "event": {
+            "examples": [
+              "pro_paid"
+            ],
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "account",
+              "campaign",
+              "default"
+            ],
+            "examples": [
+              "account"
+            ],
+            "type": "string"
+          },
+          "sum_cents": {
+            "examples": [
+              4995
+            ],
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "sums_by_currency": {
+            "items": {
+              "$ref": "#/components/schemas/V1ReportCurrencySumDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "count",
+          "currency",
+          "event",
+          "source",
+          "sum_cents",
+          "sums_by_currency"
+        ],
+        "type": "object"
+      },
+      "V1ReportTimelineBucketDto": {
+        "properties": {
+          "at": {
+            "examples": [
+              "2026-11-02T14:00:00.000Z"
+            ],
+            "format": "date-time",
+            "type": "string"
+          },
+          "complaints": {
+            "examples": [
+              1
+            ],
+            "type": "integer"
+          },
+          "delivered": {
+            "examples": [
+              990
+            ],
+            "type": "integer"
+          },
+          "hard_bounces": {
+            "examples": [
+              4
+            ],
+            "type": "integer"
+          },
+          "human_clicks": {
+            "examples": [
+              30
+            ],
+            "type": "integer"
+          },
+          "human_opens": {
+            "examples": [
+              120
+            ],
+            "type": "integer"
+          },
+          "machine_clicks": {
+            "examples": [
+              12
+            ],
+            "type": "integer"
+          },
+          "machine_opens": {
+            "examples": [
+              80
+            ],
+            "type": "integer"
+          },
+          "sent": {
+            "examples": [
+              1000
+            ],
+            "type": "integer"
+          },
+          "soft_bounces": {
+            "examples": [
+              6
+            ],
+            "type": "integer"
+          },
+          "unsubscribes": {
+            "examples": [
+              2
+            ],
+            "type": "integer"
+          }
+        },
+        "required": [
+          "at",
+          "complaints",
+          "delivered",
+          "hard_bounces",
+          "human_clicks",
+          "human_opens",
+          "machine_clicks",
+          "machine_opens",
+          "sent",
+          "soft_bounces",
+          "unsubscribes"
+        ],
+        "type": "object"
+      },
+      "V1ReportTimelineDto": {
+        "properties": {
+          "buckets": {
+            "items": {
+              "$ref": "#/components/schemas/V1ReportTimelineBucketDto"
+            },
+            "type": "array"
+          },
+          "granularity": {
+            "enum": [
+              "day",
+              "hour"
+            ],
+            "examples": [
+              "hour"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "buckets",
+          "granularity"
+        ],
+        "type": "object"
+      },
+      "V1SegmentDto": {
+        "properties": {
+          "created_at": {
+            "examples": [
+              "2026-01-15T09:30:00.000Z"
+            ],
+            "format": "date-time",
+            "type": "string"
+          },
+          "description": {
+            "examples": [
+              "Subscribers active in the last 30 days"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "examples": [
+              "507f1f77bcf86cd799439011"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "examples": [
+              "Active Subscribers"
+            ],
+            "type": "string"
+          },
+          "size": {
+            "examples": [
+              1200
+            ],
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "type": {
+            "examples": [
+              "dynamic"
+            ],
+            "type": "string"
+          },
+          "updated_at": {
+            "examples": [
+              "2026-01-15T09:30:00.000Z"
+            ],
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "created_at",
+          "description",
+          "id",
+          "name",
+          "size",
+          "type",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "V1SendTransactionalBody": {
+        "properties": {
+          "campaign_id": {
+            "examples": [
+              "507f1f77bcf86cd799439011"
+            ],
+            "type": "string"
+          },
+          "email": {
+            "examples": [
+              "subscriber@example.com"
+            ],
+            "format": "email",
+            "type": "string"
+          },
+          "template_data": {
+            "additionalProperties": true,
+            "examples": [
+              {
+                "first_name": "Ada"
+              }
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "campaign_id",
+          "email"
+        ],
+        "type": "object"
+      },
+      "V1SocialMediaDto": {
+        "properties": {
+          "platform": {
+            "examples": [
+              "twitter"
+            ],
+            "type": "string"
+          },
+          "profile_id": {
+            "examples": [
+              "ada_lovelace"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "platform",
+          "profile_id"
+        ],
+        "type": "object"
+      },
+      "V1SubscriberDto": {
+        "properties": {
+          "address1": {
+            "examples": [
+              "123 Main St"
+            ],
+            "type": "string"
+          },
+          "address2": {
+            "examples": [
+              "Apt 4B"
+            ],
+            "type": "string"
+          },
+          "birthdate": {
+            "examples": [
+              "1990-05-01T00:00:00.000Z"
+            ],
+            "format": "date-time",
+            "type": "string"
+          },
+          "city": {
+            "examples": [
+              "San Francisco"
+            ],
+            "type": "string"
+          },
+          "country_code": {
+            "examples": [
+              "US"
+            ],
+            "type": "string"
+          },
+          "created_at": {
+            "examples": [
+              "2026-01-15T09:30:00.000Z"
+            ],
+            "format": "date-time",
+            "type": "string"
+          },
+          "custom_fields": {
+            "additionalProperties": true,
+            "examples": [
+              {
+                "plan": "pro"
+              }
+            ],
+            "type": "object"
+          },
+          "email": {
+            "examples": [
+              "subscriber@example.com"
+            ],
+            "format": "email",
+            "type": "string"
+          },
+          "first_name": {
+            "examples": [
+              "Ada"
+            ],
+            "type": "string"
+          },
+          "gender": {
+            "examples": [
+              "female"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "examples": [
+              "507f1f77bcf86cd799439011"
+            ],
+            "type": "string"
+          },
+          "income_level": {
+            "examples": [
+              "50-75"
+            ],
+            "type": "string"
+          },
+          "interests": {
+            "items": {
+              "examples": [
+                "fitness"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "last_name": {
+            "examples": [
+              "Lovelace"
+            ],
+            "type": "string"
+          },
+          "marketing_consent": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/V1SubscriberMarketingConsentDto"
+              }
+            ],
+            "description": "Read-only marketing consent per channel, kept apart from status. Present only once a consent answer is recorded for a channel; a missing object or channel key means consent given. Today the only channel is email.",
+            "readOnly": true
+          },
+          "membership_status": {
+            "examples": [
+              "subscribed"
+            ],
+            "type": "string"
+          },
+          "phone": {
+            "examples": [
+              "+15551234567"
+            ],
+            "type": "string"
+          },
+          "social_media": {
+            "items": {
+              "$ref": "#/components/schemas/V1SocialMediaDto"
+            },
+            "type": "array"
+          },
+          "state": {
+            "examples": [
+              "CA"
+            ],
+            "type": "string"
+          },
+          "statistics": {
+            "$ref": "#/components/schemas/V1SubscriberStatisticsDto"
+          },
+          "status": {
+            "examples": [
+              "active"
+            ],
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "examples": [
+                "vip"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "timezone": {
+            "examples": [
+              "America/New_York"
+            ],
+            "type": "string"
+          },
+          "updated_at": {
+            "examples": [
+              "2026-01-15T09:30:00.000Z"
+            ],
+            "format": "date-time",
+            "type": "string"
+          },
+          "zip": {
+            "examples": [
+              "94105"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "address1",
+          "address2",
+          "birthdate",
+          "city",
+          "country_code",
+          "created_at",
+          "custom_fields",
+          "email",
+          "first_name",
+          "gender",
+          "id",
+          "income_level",
+          "interests",
+          "last_name",
+          "membership_status",
+          "phone",
+          "social_media",
+          "state",
+          "statistics",
+          "status",
+          "tags",
+          "timezone",
+          "updated_at",
+          "zip"
+        ],
+        "type": "object"
+      },
+      "V1SubscriberMarketingConsentDto": {
+        "properties": {
+          "email": {
+            "description": "false when the subscriber refused marketing consent on a BoostPop sign-up form: no marketing email reaches them although status is active. true once explicit consent (a ticked box on a BoostPop sign-up, or Shopify subscribed) lifted such a refusal or a no-consent Shopify sync. Absent otherwise, which means consent given.",
+            "examples": [
+              false
+            ],
+            "readOnly": true,
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "V1SubscriberStatisticsDto": {
+        "properties": {
+          "clicks": {
+            "examples": [
+              6
+            ],
+            "type": "integer"
+          },
+          "delivered": {
+            "examples": [
+              40
+            ],
+            "type": "integer"
+          },
+          "hard_bounces": {
+            "examples": [
+              0
+            ],
+            "type": "integer"
+          },
+          "last_click_at": {
+            "examples": [
+              "2026-01-15T09:30:00.000Z"
+            ],
+            "format": "date-time",
+            "type": "string"
+          },
+          "last_open_at": {
+            "examples": [
+              "2026-01-15T09:30:00.000Z"
+            ],
+            "format": "date-time",
+            "type": "string"
+          },
+          "last_sent_at": {
+            "examples": [
+              "2026-01-15T09:30:00.000Z"
+            ],
+            "format": "date-time",
+            "type": "string"
+          },
+          "opens": {
+            "examples": [
+              18
+            ],
+            "type": "integer"
+          },
+          "revenue_cents": {
+            "examples": [
+              12000
+            ],
+            "type": "integer"
+          },
+          "sent": {
+            "examples": [
+              42
+            ],
+            "type": "integer"
+          },
+          "soft_bounces": {
+            "examples": [
+              1
+            ],
+            "type": "integer"
+          }
+        },
+        "required": [
+          "clicks",
+          "delivered",
+          "hard_bounces",
+          "last_click_at",
+          "last_open_at",
+          "last_sent_at",
+          "opens",
+          "revenue_cents",
+          "sent",
+          "soft_bounces"
+        ],
+        "type": "object"
+      },
+      "V1TemplateDto": {
+        "properties": {
+          "catalog": {
+            "examples": [
+              "newsletter"
+            ],
+            "type": "string"
+          },
+          "created_at": {
+            "examples": [
+              "2026-01-15T09:30:00.000Z"
+            ],
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "examples": [
+              "507f1f77bcf86cd799439011"
+            ],
+            "type": "string"
+          },
+          "message_source": {
+            "examples": [
+              "editor"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "examples": [
+              "Welcome Email"
+            ],
+            "type": "string"
+          },
+          "subject": {
+            "examples": [
+              "Welcome to our store"
+            ],
+            "type": "string"
+          },
+          "updated_at": {
+            "examples": [
+              "2026-01-15T09:30:00.000Z"
+            ],
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "catalog",
+          "created_at",
+          "id",
+          "message_source",
+          "name",
+          "subject",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "V1TransactionalReceiptDto": {
+        "properties": {
+          "message_id": {
+            "examples": [
+              "507f1f77bcf86cd799439011"
+            ],
+            "type": "string"
+          },
+          "reason": {
+            "examples": [
+              "hard_bounce"
+            ],
+            "type": "string"
+          },
+          "scheduled_at": {
+            "examples": [
+              "2026-01-15T09:30:00.000Z"
+            ],
+            "format": "date-time",
+            "type": "string"
+          },
+          "status": {
+            "examples": [
+              "scheduled"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "type": "object"
+      },
+      "V1ValidateEmailBody": {
+        "properties": {
+          "email": {
+            "examples": [
+              "jane@gmial.com"
+            ],
+            "maxLength": 320,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "bearer": {
+        "description": "API key as a Bearer token: `Authorization: Bearer bm_live_...`",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "contact": {},
+    "description": "",
+    "title": "BoostMail Public API",
+    "version": "1.0.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/campaigns": {
+      "get": {
+        "operationId": "V1CampaignsController_listCampaigns",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "examples": [
+                "eyJsYXN0X2lkIjoiNTA3ZjEifQ"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "examples": [
+                "25"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Paginated"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "items": {
+                            "$ref": "#/components/schemas/V1CampaignDto"
+                          },
+                          "type": "array"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "invalid_request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "invalid_credential"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "insufficient_scope"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "rate_limited"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "internal_error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List campaigns",
+        "tags": [
+          "V1Campaigns"
+        ]
+      },
+      "post": {
+        "operationId": "V1CampaignsController_createCampaign",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/V1CreateCampaignBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1CampaignDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "invalid_request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "invalid_credential"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "insufficient_scope"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "validation_failed"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "rate_limited"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "internal_error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a campaign",
+        "tags": [
+          "V1Campaigns"
+        ]
+      }
+    },
+    "/campaigns/{id}": {
+      "get": {
+        "operationId": "V1CampaignsController_getCampaign",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "examples": [
+                "507f1f77bcf86cd799439011"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1CampaignDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "invalid_request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "invalid_credential"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "insufficient_scope"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "not_found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "rate_limited"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "internal_error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a campaign",
+        "tags": [
+          "V1Campaigns"
+        ]
+      }
+    },
+    "/campaigns/{id}/send": {
+      "post": {
+        "operationId": "V1CampaignsController_sendCampaign",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "examples": [
+                "507f1f77bcf86cd799439011"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1CampaignSendReceiptDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "invalid_request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "invalid_credential"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "insufficient_scope"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "not_found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "validation_failed"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "rate_limited"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "internal_error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Send a campaign",
+        "tags": [
+          "V1Campaigns"
+        ]
+      }
+    },
+    "/emails/validate": {
+      "post": {
+        "description": "Checks whether an address can receive mail: its syntax, a likely typo in the domain (with a suggestion), throwaway domains and domains with no mail server. Answers from rules held in memory and never waits on a network call. Sends nothing. Requires the `emails:validate` permission.",
+        "operationId": "V1EmailsController_validate",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/V1ValidateEmailBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1EmailValidationDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "invalid_request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "invalid_credential"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "insufficient_scope"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "validation_failed"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "rate_limited"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "internal_error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Validate an email address",
+        "tags": [
+          "V1Emails"
+        ]
+      }
+    },
+    "/segments": {
+      "get": {
+        "operationId": "V1SegmentsController_listSegments",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "examples": [
+                "eyJsYXN0X2lkIjoiNTA3ZjEifQ"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "examples": [
+                "25"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Paginated"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "items": {
+                            "$ref": "#/components/schemas/V1SegmentDto"
+                          },
+                          "type": "array"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "invalid_request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "invalid_credential"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "insufficient_scope"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "rate_limited"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "internal_error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List segments",
+        "tags": [
+          "V1Segments"
+        ]
+      }
+    },
+    "/segments/{id}": {
+      "get": {
+        "operationId": "V1SegmentsController_getSegment",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "examples": [
+                "507f1f77bcf86cd799439011"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1SegmentDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "invalid_request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "invalid_credential"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "insufficient_scope"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "not_found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "rate_limited"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "internal_error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a segment",
+        "tags": [
+          "V1Segments"
+        ]
+      }
+    },
+    "/stats/campaigns/{id}": {
+      "get": {
+        "operationId": "V1StatsController_getCampaignStats",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "examples": [
+                "507f1f77bcf86cd799439011"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1CampaignStatsDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "invalid_request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "invalid_credential"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "insufficient_scope"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "not_found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "rate_limited"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "internal_error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get campaign stats",
+        "tags": [
+          "V1Stats"
+        ]
+      }
+    },
+    "/stats/campaigns/{id}/report": {
+      "get": {
+        "description": "Deliverability, human and machine opens and clicks with exact uniques, per-link clicks, hour of day by weekday matrices in the campaign timezone, device, client and OS breakdowns, the conversion and revenue metrics, every conversion event type and a timeline. Computed at read time. Opens and clicks of opted-out subscribers are left out of the human and machine counts unless include_opted_out is true. Gmail Postmaster figures are not included.",
+        "operationId": "V1StatsController_getCampaignReport",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "examples": [
+                "507f1f77bcf86cd799439011"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "include_opted_out",
+            "required": false,
+            "schema": {
+              "enum": [
+                "false",
+                "true"
+              ],
+              "examples": [
+                "false"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1CampaignReportDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "invalid_request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "invalid_credential"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "insufficient_scope"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "not_found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "rate_limited"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "internal_error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a campaign report",
+        "tags": [
+          "V1Stats"
+        ]
+      }
+    },
+    "/subscribers": {
+      "get": {
+        "operationId": "V1SubscribersController_listSubscribers",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "examples": [
+                "eyJsYXN0X2lkIjoiNTA3ZjEifQ"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "examples": [
+                "25"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Paginated"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "items": {
+                            "$ref": "#/components/schemas/V1SubscriberDto"
+                          },
+                          "type": "array"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "invalid_request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "invalid_credential"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "insufficient_scope"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "rate_limited"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "internal_error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List subscribers",
+        "tags": [
+          "V1Subscribers"
+        ]
+      },
+      "post": {
+        "operationId": "V1SubscribersController_createSubscriber",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/V1CreateSubscriberBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1SubscriberDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "invalid_request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "invalid_credential"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "insufficient_scope"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "validation_failed"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "rate_limited"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "internal_error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a subscriber",
+        "tags": [
+          "V1Subscribers"
+        ]
+      }
+    },
+    "/subscribers/import": {
+      "post": {
+        "operationId": "V1SubscribersController_importSubscribers",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/V1ImportSubscribersBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ImportSubscribersResult"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "invalid_request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "invalid_credential"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "insufficient_scope"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "validation_failed"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "rate_limited"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "internal_error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Bulk-import subscribers (create-if-absent)",
+        "tags": [
+          "V1Subscribers"
+        ]
+      }
+    },
+    "/subscribers/{id}": {
+      "get": {
+        "operationId": "V1SubscribersController_getSubscriber",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "examples": [
+                "507f1f77bcf86cd799439011"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1SubscriberDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "invalid_request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "invalid_credential"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "insufficient_scope"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "not_found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "rate_limited"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "internal_error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a subscriber",
+        "tags": [
+          "V1Subscribers"
+        ]
+      },
+      "patch": {
+        "operationId": "V1SubscribersController_patchSubscriber",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "examples": [
+                "507f1f77bcf86cd799439011"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/V1PatchSubscriberBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1SubscriberDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "invalid_request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "invalid_credential"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "insufficient_scope"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "not_found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "validation_failed"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "rate_limited"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "internal_error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a subscriber",
+        "tags": [
+          "V1Subscribers"
+        ]
+      }
+    },
+    "/subscribers/{id}/unsubscribe": {
+      "post": {
+        "operationId": "V1SubscribersController_unsubscribe",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "examples": [
+                "507f1f77bcf86cd799439011"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1SubscriberDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "invalid_request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "invalid_credential"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "insufficient_scope"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "not_found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "validation_failed"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "rate_limited"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "internal_error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Unsubscribe a subscriber",
+        "tags": [
+          "V1Subscribers"
+        ]
+      }
+    },
+    "/templates": {
+      "get": {
+        "operationId": "V1TemplatesController_listTemplates",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "examples": [
+                "eyJsYXN0X2lkIjoiNTA3ZjEifQ"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "examples": [
+                "25"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Paginated"
+                    },
+                    {
+                      "properties": {
+                        "data": {
+                          "items": {
+                            "$ref": "#/components/schemas/V1TemplateDto"
+                          },
+                          "type": "array"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "invalid_request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "invalid_credential"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "insufficient_scope"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "rate_limited"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "internal_error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List templates",
+        "tags": [
+          "V1Templates"
+        ]
+      }
+    },
+    "/templates/{id}": {
+      "get": {
+        "operationId": "V1TemplatesController_getTemplate",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "examples": [
+                "507f1f77bcf86cd799439011"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1TemplateDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "invalid_request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "invalid_credential"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "insufficient_scope"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "not_found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "rate_limited"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "internal_error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a template",
+        "tags": [
+          "V1Templates"
+        ]
+      }
+    },
+    "/transactional/send": {
+      "post": {
+        "operationId": "V1TransactionalController_send",
+        "parameters": [
+          {
+            "description": "Client-generated key; a retry with the same key returns the original receipt.",
+            "in": "header",
+            "name": "idempotency-key",
+            "required": true,
+            "schema": {
+              "examples": [
+                "b1e6f7a2-3c4d-4e5f-8a9b-0c1d2e3f4a5b"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/V1SendTransactionalBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1TransactionalReceiptDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "invalid_request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "invalid_credential"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "insufficient_scope"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "not_found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "validation_failed"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "rate_limited"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "internal_error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Send a transactional email",
+        "tags": [
+          "V1Transactional"
+        ]
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.boostmail.app/v1"
+    }
+  ],
+  "tags": []
+}

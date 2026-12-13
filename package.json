@@ -1,0 +1,56 @@
+{
+  "name": "@adperfect/boostmail-api",
+  "version": "0.1.0",
+  "description": "TypeScript client for the BoostMail public API: subscribers, segments, campaigns, templates, transactional email, stats and email validation.",
+  "keywords": [
+    "boostmail",
+    "boostmail-api",
+    "email",
+    "email-marketing",
+    "email-validation",
+    "transactional-email",
+    "shopify",
+    "api-client"
+  ],
+  "license": "MIT",
+  "author": "AdPerfect",
+  "homepage": "https://github.com/eranbetzalel/boostmail-api#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/eranbetzalel/boostmail-api.git"
+  },
+  "bugs": {
+    "url": "https://github.com/eranbetzalel/boostmail-api/issues"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "packageManager": "pnpm@11.5.1",
+  "scripts": {
+    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "generate": "openapi-typescript openapi/openapi.json -o src/generated/openapi.ts",
+    "check:generated": "pnpm generate && node scripts/check-generated.mjs",
+    "check:pack": "node scripts/check-pack.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.8",
+    "eslint": "^10.17.0",
+    "openapi-typescript": "^7.13.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^5.1.2"
+  }
+}

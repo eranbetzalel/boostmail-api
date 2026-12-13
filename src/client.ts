@@ -1,0 +1,329 @@
+import {BoostMailApiError, BoostMailConnectionError, BoostMailError} from './errors';
+import type {
+    Campaign,
+    CampaignReport,
+    CampaignSendReceipt,
+    CampaignStats,
+    CreateCampaignBody,
+    CreateSubscriberBody,
+    EmailBatchValidation,
+    EmailValidation,
+    ErrorDetail,
+    ImportSubscribersBody,
+    ImportSubscribersResult,
+    Page,
+    Segment,
+    SendTransactionalBody,
+    Subscriber,
+    Template,
+    TransactionalReceipt,
+    UpdateSubscriberBody,
+} from './types';
+import {VERSION} from './version';
+
+/** The production API, as the BoostMail OpenAPI document's `servers` entry names it. */
+export const DEFAULT_BASE_URL = 'https://api.boostmail.app/v1';
+export const DEFAULT_TIMEOUT_MS = 10_000;
+
+export interface BoostMailOptions {
+    /** An API key (`bm_live_...`) created in the BoostMail dashboard. */
+    apiKey: string;
+    /** Defaults to `https://api.boostmail.app/v1`. Used as given; a trailing `/` is ignored. */
+    baseUrl?: string;
+    /** Per-request timeout in milliseconds, covering the whole call including the response body. Defaults to 10,000. */
+    timeoutMs?: number;
+    /** A `fetch` implementation; defaults to the platform's global `fetch`. */
+    fetch?: typeof fetch;
+}
+
+/** Options every method takes as its last argument. */
+export interface RequestOptions {
+    /** Aborts the request when this signal aborts. */
+    signal?: AbortSignal;
+    /** Overrides the client's timeout for this call. */
+    timeoutMs?: number;
+}
+
+export interface ListParams {
+    /** The `next_cursor` of the previous page. */
+    cursor?: string;
+    /** Page size, 1 to 100 (the API's default is 25). */
+    limit?: number;
+}
+
+export interface CampaignReportParams {
+    /** Include subscribers who opted out of tracking. */
+    include_opted_out?: boolean;
+}
+
+export interface TransactionalSendOptions extends RequestOptions {
+    /**
+     * Required. A key you generate (a UUID, say) and keep for this message: a retry with the same key returns the
+     * first receipt instead of sending twice.
+     */
+    idempotencyKey: string;
+}
+
+type Query = Record<string, string | undefined>;
+
+interface Call {
+    method: 'GET' | 'POST' | 'PATCH';
+    path: string;
+    query?: Query;
+    body?: unknown;
+    headers?: Record<string, string>;
+}
+
+const PRINTABLE_NO_SPACE = /^[\x21-\x7e]+$/;
+
+function positiveTimeout(value: number, name: string): number {
+    if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) {
+        throw new BoostMailError(`${name} must be a positive number of milliseconds`);
+    }
+    return value;
+}
+
+/** Encodes one path segment; refuses ids that would address a different route. */
+function pathId(id: string): string {
+    if (typeof id !== 'string' || id === '' || id === '.' || id === '..') {
+        throw new BoostMailError('id must be a non-empty string other than "." and ".."');
+    }
+    return encodeURIComponent(id);
+}
+
+function listQuery(params: ListParams | undefined): Query {
+    return {
+        cursor: params?.cursor,
+        limit: params?.limit === undefined ? undefined : String(params.limit),
+    };
+}
+
+function parseRetryAfter(value: string | null): number | null {
+    if (value === null || !/^\d+$/.test(value.trim())) {
+        return null;
+    }
+    return Number(value.trim());
+}
+
+function headerRecord(headers: Headers): Record<string, string> {
+    const record: Record<string, string> = {};
+    headers.forEach((value, key) => {
+        record[key] = value;
+    });
+    return record;
+}
+
+const NOT_JSON = Symbol('not-json');
+
+function parseJson(text: string): unknown {
+    try {
+        return JSON.parse(text) as unknown;
+    } catch {
+        return NOT_JSON;
+    }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+    return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function apiError(response: Response, body: unknown): BoostMailApiError {
+    const status = response.status;
+    const common = {
+        status,
+        retryAfterSeconds: parseRetryAfter(response.headers.get('retry-after')),
+        headers: headerRecord(response.headers),
+    };
+    const error = isRecord(body) ? body.error : undefined;
+    if (isRecord(error) && typeof error.code === 'string' && typeof error.message === 'string') {
+        return new BoostMailApiError({
+            ...common,
+            code: error.code,
+            message: error.message,
+            details: Array.isArray(error.details) ? (error.details as ErrorDetail[]) : [],
+        });
+    }
+    return new BoostMailApiError({...common, code: `http_${status}`, message: `HTTP ${status}`, details: []});
+}
+
+/**
+ * A client for BoostMail's public `/v1` API.
+ *
+ * ```ts
+ * const boostmail = new BoostMail({apiKey: process.env.BOOSTMAIL_API_KEY!});
+ * const answer = await boostmail.emails.validate('jane@gmial.com');
+ * ```
+ */
+export class BoostMail {
+    readonly subscribers: {
+        list(params?: ListParams, options?: RequestOptions): Promise<Page<Subscriber>>;
+        create(body: CreateSubscriberBody, options?: RequestOptions): Promise<Subscriber>;
+        import(body: ImportSubscribersBody, options?: RequestOptions): Promise<ImportSubscribersResult>;
+        get(id: string, options?: RequestOptions): Promise<Subscriber>;
+        update(id: string, body: UpdateSubscriberBody, options?: RequestOptions): Promise<Subscriber>;
+        unsubscribe(id: string, options?: RequestOptions): Promise<Subscriber>;
+    };
+    readonly segments: {
+        list(params?: ListParams, options?: RequestOptions): Promise<Page<Segment>>;
+        get(id: string, options?: RequestOptions): Promise<Segment>;
+    };
+    readonly campaigns: {
+        list(params?: ListParams, options?: RequestOptions): Promise<Page<Campaign>>;
+        create(body: CreateCampaignBody, options?: RequestOptions): Promise<Campaign>;
+        get(id: string, options?: RequestOptions): Promise<Campaign>;
+        send(id: string, options?: RequestOptions): Promise<CampaignSendReceipt>;
+    };
+    readonly templates: {
+        list(params?: ListParams, options?: RequestOptions): Promise<Page<Template>>;
+        get(id: string, options?: RequestOptions): Promise<Template>;
+    };
+    readonly transactional: {
+        send(body: SendTransactionalBody, options: TransactionalSendOptions): Promise<TransactionalReceipt>;
+    };
+    readonly stats: {
+        campaign(id: string, options?: RequestOptions): Promise<CampaignStats>;
+        campaignReport(id: string, params?: CampaignReportParams, options?: RequestOptions): Promise<CampaignReport>;
+    };
+    readonly emails: {
+        /** Checks one address. Requires the `emails:validate` permission. */
+        validate(email: string, options?: RequestOptions): Promise<EmailValidation>;
+        /** Checks 1 to 100 addresses in one request; results come back in input order. */
+        validateBatch(emails: string[], options?: RequestOptions): Promise<EmailBatchValidation>;
+    };
+
+    constructor(options: BoostMailOptions) {
+        const apiKey = typeof options?.apiKey === 'string' ? options.apiKey.trim() : '';
+        if (!PRINTABLE_NO_SPACE.test(apiKey)) {
+            //  Never echo the key: a key with a stray newline would otherwise surface inside fetch's own header error.
+            throw new BoostMailError('apiKey must be a non-empty string of printable characters with no spaces');
+        }
+        const baseUrl = (options.baseUrl ?? DEFAULT_BASE_URL).replace(/\/+$/, '');
+        const defaultTimeoutMs = positiveTimeout(options.timeoutMs ?? DEFAULT_TIMEOUT_MS, 'timeoutMs');
+        const fetchImpl = options.fetch ?? globalThis.fetch;
+        if (typeof fetchImpl !== 'function') {
+            throw new BoostMailError('No fetch implementation: use Node 22 or later, or pass options.fetch');
+        }
+
+        //  The key lives only in this closure, never on the instance, so logging the client cannot print it.
+        //  `spec` may be a function so that argument checks (ids, the idempotency key) reject the returned promise
+        //  instead of throwing synchronously.
+        const request = async <T>(spec: Call | (() => Call), requestOptions: RequestOptions | undefined): Promise<T> => {
+            const call = typeof spec === 'function' ? spec() : spec;
+            const timeoutMs = positiveTimeout(requestOptions?.timeoutMs ?? defaultTimeoutMs, 'timeoutMs');
+            const callerSignal = requestOptions?.signal;
+            const search = new URLSearchParams();
+            for (const [key, value] of Object.entries(call.query ?? {})) {
+                if (value !== undefined) {
+                    search.set(key, value);
+                }
+            }
+            const url = `${baseUrl}${call.path}${search.size > 0 ? `?${search.toString()}` : ''}`;
+            const headers: Record<string, string> = {
+                'accept': 'application/json',
+                'authorization': `Bearer ${apiKey}`,
+                'user-agent': `boostmail-api-node/${VERSION}`,
+                ...call.headers,
+            };
+            if (call.body !== undefined) {
+                headers['content-type'] = 'application/json';
+            }
+
+            const controller = new AbortController();
+            let timedOut = false;
+            const timer = setTimeout(() => {
+                timedOut = true;
+                controller.abort();
+            }, timeoutMs);
+            const onCallerAbort = (): void => controller.abort();
+            callerSignal?.addEventListener('abort', onCallerAbort, {once: true});
+            try {
+                let response: Response;
+                let text: string;
+                try {
+                    if (callerSignal?.aborted) {
+                        throw callerSignal.reason;
+                    }
+                    response = await fetchImpl(url, {
+                        method: call.method,
+                        headers,
+                        body: call.body === undefined ? null : JSON.stringify(call.body),
+                        signal: controller.signal,
+                    });
+                    text = await response.text();
+                } catch (error) {
+                    const message = timedOut
+                        ? `BoostMail did not answer ${call.method} ${call.path} within ${timeoutMs} ms`
+                        : callerSignal?.aborted
+                            ? `The ${call.method} ${call.path} request to BoostMail was aborted`
+                            : `Could not reach BoostMail for ${call.method} ${call.path}`;
+                    throw new BoostMailConnectionError(message, {timedOut, cause: error});
+                }
+                const body = parseJson(text);
+                if (!response.ok) {
+                    throw apiError(response, body === NOT_JSON ? undefined : body);
+                }
+                if (body === NOT_JSON) {
+                    throw new BoostMailApiError({
+                        status: response.status,
+                        code: 'invalid_response',
+                        message: `BoostMail answered ${call.method} ${call.path} with a body that is not JSON`,
+                        details: [],
+                        retryAfterSeconds: null,
+                        headers: headerRecord(response.headers),
+                    });
+                }
+                return body as T;
+            } finally {
+                clearTimeout(timer);
+                callerSignal?.removeEventListener('abort', onCallerAbort);
+            }
+        };
+
+        this.subscribers = {
+            list: (params, o) => request({method: 'GET', path: '/subscribers', query: listQuery(params)}, o),
+            create: (body, o) => request({method: 'POST', path: '/subscribers', body}, o),
+            import: (body, o) => request({method: 'POST', path: '/subscribers/import', body}, o),
+            get: (id, o) => request(() => ({method: 'GET', path: `/subscribers/${pathId(id)}`}), o),
+            update: (id, body, o) => request(() => ({method: 'PATCH', path: `/subscribers/${pathId(id)}`, body}), o),
+            unsubscribe: (id, o) => request(() => ({method: 'POST', path: `/subscribers/${pathId(id)}/unsubscribe`, body: {}}), o),
+        };
+        this.segments = {
+            list: (params, o) => request({method: 'GET', path: '/segments', query: listQuery(params)}, o),
+            get: (id, o) => request(() => ({method: 'GET', path: `/segments/${pathId(id)}`}), o),
+        };
+        this.campaigns = {
+            list: (params, o) => request({method: 'GET', path: '/campaigns', query: listQuery(params)}, o),
+            create: (body, o) => request({method: 'POST', path: '/campaigns', body}, o),
+            get: (id, o) => request(() => ({method: 'GET', path: `/campaigns/${pathId(id)}`}), o),
+            send: (id, o) => request(() => ({method: 'POST', path: `/campaigns/${pathId(id)}/send`, body: {}}), o),
+        };
+        this.templates = {
+            list: (params, o) => request({method: 'GET', path: '/templates', query: listQuery(params)}, o),
+            get: (id, o) => request(() => ({method: 'GET', path: `/templates/${pathId(id)}`}), o),
+        };
+        this.transactional = {
+            send: (body, o) => request(() => {
+                const idempotencyKey = o?.idempotencyKey;
+                if (typeof idempotencyKey !== 'string' || !PRINTABLE_NO_SPACE.test(idempotencyKey)) {
+                    throw new BoostMailError(
+                        'transactional.send needs options.idempotencyKey: a non-empty string of printable characters with no spaces');
+                }
+                return {method: 'POST', path: '/transactional/send', body, headers: {'idempotency-key': idempotencyKey}};
+            }, o),
+        };
+        this.stats = {
+            campaign: (id, o) => request(() => ({method: 'GET', path: `/stats/campaigns/${pathId(id)}`}), o),
+            campaignReport: (id, params, o) => request(() => ({
+                method: 'GET',
+                path: `/stats/campaigns/${pathId(id)}/report`,
+                query: {
+                    include_opted_out: params?.include_opted_out === undefined ? undefined : String(params.include_opted_out),
+                },
+            }), o),
+        };
+        this.emails = {
+            validate: (email, o) => request({method: 'POST', path: '/emails/validate', body: {email}}, o),
+            validateBatch: (emails, o) => request({method: 'POST', path: '/emails/validate-batch', body: {emails}}, o),
+        };
+    }
+}
