@@ -43,6 +43,7 @@ describe('return types follow the generated schema (AC2)', () => {
         expectTypeOf<Ok<'V1StatsController_getCampaignStats', 200>>().toExtend<Returns<BoostMail['stats']['campaign']>>();
         expectTypeOf<Ok<'V1StatsController_getCampaignReport', 200>>().toExtend<Returns<BoostMail['stats']['campaignReport']>>();
         expectTypeOf<Ok<'V1EmailsController_validate', 200>>().toExtend<Returns<BoostMail['emails']['validate']>>();
+        expectTypeOf<Ok<'V1EmailsController_validateBatch', 200>>().toExtend<Returns<BoostMail['emails']['validateBatch']>>();
     });
 
     test('each method returns nothing wider than the spec\'s success body', () => {
@@ -68,6 +69,7 @@ describe('return types follow the generated schema (AC2)', () => {
         expectTypeOf<Returns<BoostMail['stats']['campaign']>>().toExtend<Ok<'V1StatsController_getCampaignStats', 200>>();
         expectTypeOf<Returns<BoostMail['stats']['campaignReport']>>().toExtend<Ok<'V1StatsController_getCampaignReport', 200>>();
         expectTypeOf<Returns<BoostMail['emails']['validate']>>().toExtend<Ok<'V1EmailsController_validate', 200>>();
+        expectTypeOf<Returns<BoostMail['emails']['validateBatch']>>().toExtend<Ok<'V1EmailsController_validateBatch', 200>>();
     });
 
     test('the short names are the methods\' return types', () => {
