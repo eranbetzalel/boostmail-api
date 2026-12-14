@@ -1,13 +1,13 @@
 # BoostMail API client for Node.js
 
-[![npm](https://img.shields.io/npm/v/@adperfect/boostmail-api.svg)](https://www.npmjs.com/package/@adperfect/boostmail-api)
+[![npm](https://img.shields.io/npm/v/@adperfecthq/boostmail.svg)](https://www.npmjs.com/package/@adperfecthq/boostmail)
 [![CI](https://github.com/eranbetzalel/boostmail-api/actions/workflows/ci.yml/badge.svg)](https://github.com/eranbetzalel/boostmail-api/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 A small, typed client for the [BoostMail](https://boostmail.app) public API: subscribers, segments, campaigns,
 templates, transactional email, campaign stats and email address validation.
 
-- npm: [`@adperfect/boostmail-api`](https://www.npmjs.com/package/@adperfect/boostmail-api)
+- npm: [`@adperfecthq/boostmail`](https://www.npmjs.com/package/@adperfecthq/boostmail)
 - Source: [github.com/eranbetzalel/boostmail-api](https://github.com/eranbetzalel/boostmail-api)
 
 It has no runtime dependencies, uses the platform `fetch`, and ships CommonJS with TypeScript declarations. Every
@@ -17,9 +17,9 @@ request and response type is generated from BoostMail's OpenAPI document, so fie
 ## Install
 
 ```sh
-npm install @adperfect/boostmail-api
+npm install @adperfecthq/boostmail
 # or
-pnpm add @adperfect/boostmail-api
+pnpm add @adperfecthq/boostmail
 ```
 
 Node.js 22 or later.
@@ -30,7 +30,7 @@ Create an API key in the BoostMail dashboard and give it only the permissions yo
 variable or a secret store, never in code.
 
 ```ts
-import {BoostMail} from '@adperfect/boostmail-api';
+import {BoostMail} from '@adperfecthq/boostmail';
 
 const boostmail = new BoostMail({apiKey: process.env.BOOSTMAIL_API_KEY!});
 
@@ -39,7 +39,7 @@ const answer = await boostmail.emails.validate('jane@gmial.com');
 // {verdict: 'suggest', reason: 'typo_domain', suggestion: 'gmail.com', domain: 'gmial.com', email_key: 'jane@gmial.com'}
 ```
 
-CommonJS works the same way: `const {BoostMail} = require('@adperfect/boostmail-api');`.
+CommonJS works the same way: `const {BoostMail} = require('@adperfecthq/boostmail');`.
 
 ### Options
 
@@ -133,7 +133,7 @@ BoostMail's answer, or `{verdict: 'unknown', cause, error}` when there is none, 
 budget is 1.5 seconds.
 
 ```ts
-import {BoostMail, validateEmailFailOpen} from '@adperfect/boostmail-api';
+import {BoostMail, validateEmailFailOpen} from '@adperfecthq/boostmail';
 
 const result = await validateEmailFailOpen(boostmail, form.email);
 if (result.verdict === 'suggest') {
@@ -173,7 +173,7 @@ Any text in an error that contains your API key is redacted to `[redacted]`. The
 a 3xx answer is a `BoostMailApiError` with `code: 'http_3xx'`, so your key and request body only go to `baseUrl`.
 
 ```ts
-import {BoostMailApiError} from '@adperfect/boostmail-api';
+import {BoostMailApiError} from '@adperfecthq/boostmail';
 
 try {
     await boostmail.subscribers.create({email: 'jane@example.com'});
@@ -212,7 +212,7 @@ Versions follow semver; while the version is `0.x`, a breaking change bumps the 
 The release workflow publishes only a commit that is on `main`. It authenticates to npm through trusted publishing,
 which npm can only set up for a package that already exists. So the first release is set up once by hand:
 
-1. On npmjs.com, the owner of the `adperfect` organization creates a granular access token that can publish to it,
+1. On npmjs.com, the owner of the `adperfecthq` organization creates a granular access token that can publish to it,
    expiring in a few days, and stores it as the `NPM_TOKEN` secret of this repository's `npm` environment.
 2. Publish the first release as below; the workflow uses the token, with provenance.
 3. On the package's settings page on npmjs.com, add a trusted publisher: this repository, workflow `release.yml`,
