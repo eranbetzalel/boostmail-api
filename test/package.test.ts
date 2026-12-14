@@ -31,7 +31,7 @@ describe('package.json (AC5)', () => {
     });
 
     test('public, MIT, linked back to the repository, no runtime dependencies', () => {
-        expect(pkg.name).toBe('@adperfect/boostmail-api');
+        expect(pkg.name).toBe('@adperfecthq/boostmail');
         expect(pkg.license).toBe('MIT');
         expect(pkg.publishConfig).toEqual({access: 'public', provenance: true});
         expect(pkg.repository.url).toBe('git+https://github.com/eranbetzalel/boostmail-api.git');
