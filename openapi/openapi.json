@@ -100,11 +100,7 @@
         },
         "required": [
           "created_at",
-          "from_email",
-          "from_name",
           "id",
-          "locale",
-          "name",
           "segment_ids",
           "status",
           "template_id",
@@ -218,7 +214,6 @@
           "links",
           "links_omitted",
           "metrics",
-          "name",
           "notes",
           "opens",
           "status",
@@ -1819,7 +1814,6 @@
         },
         "required": [
           "created_at",
-          "description",
           "id",
           "name",
           "size",
@@ -1899,7 +1893,10 @@
               "1990-05-01T00:00:00.000Z"
             ],
             "format": "date-time",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "city": {
             "examples": [
@@ -2047,30 +2044,13 @@
           }
         },
         "required": [
-          "address1",
-          "address2",
-          "birthdate",
-          "city",
-          "country_code",
           "created_at",
-          "custom_fields",
           "email",
-          "first_name",
-          "gender",
           "id",
-          "income_level",
           "interests",
-          "last_name",
-          "membership_status",
-          "phone",
           "social_media",
-          "state",
-          "statistics",
           "status",
-          "tags",
-          "timezone",
-          "updated_at",
-          "zip"
+          "updated_at"
         ],
         "type": "object"
       },
@@ -2153,18 +2133,6 @@
             "type": "integer"
           }
         },
-        "required": [
-          "clicks",
-          "delivered",
-          "hard_bounces",
-          "last_click_at",
-          "last_open_at",
-          "last_sent_at",
-          "opens",
-          "revenue_cents",
-          "sent",
-          "soft_bounces"
-        ],
         "type": "object"
       },
       "V1TemplateDto": {
@@ -2215,12 +2183,7 @@
           }
         },
         "required": [
-          "catalog",
-          "created_at",
           "id",
-          "message_source",
-          "name",
-          "subject",
           "updated_at"
         ],
         "type": "object"
