@@ -76,6 +76,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/emails/validate-batch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Validate up to 100 email addresses
+         * @description The same check as `POST /emails/validate` for 1 to 100 addresses in one request, for checking a list you already hold. Results come back in the order the addresses were sent, each with the address as sent. Sends nothing. Requires the `emails:validate` permission.
+         */
+        post: operations["V1EmailsController_validateBatch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/segments": {
         parameters: {
             query?: never;
@@ -288,15 +308,15 @@ export interface components {
              * Format: email
              * @example sender@example.com
              */
-            from_email: string;
+            from_email?: string;
             /** @example Ada Lovelace */
-            from_name: string;
+            from_name?: string;
             /** @example 507f1f77bcf86cd799439011 */
             id: string;
             /** @example en-US */
-            locale: string;
+            locale?: string;
             /** @example Summer Sale */
-            name: string;
+            name?: string;
             segment_ids: string[];
             /** @example draft */
             status: string;
@@ -334,7 +354,7 @@ export interface components {
             links_omitted: number;
             metrics: components["schemas"]["V1ReportMetricsDto"];
             /** @example November newsletter */
-            name: string;
+            name?: string;
             notes: string[];
             opens: components["schemas"]["V1ReportEngagementDto"];
             /** @example completed */
@@ -474,6 +494,43 @@ export interface components {
             readonly updated_at?: string;
             /** @example 94105 */
             zip?: string;
+        };
+        V1EmailBatchValidationDto: {
+            /** @description One result per address, in the order the addresses were sent. */
+            results: components["schemas"]["V1EmailBatchValidationResultDto"][];
+        };
+        V1EmailBatchValidationResultDto: {
+            /**
+             * @description The address's domain, lower-cased; empty when the address has none.
+             * @example gmial.com
+             */
+            domain: string;
+            /**
+             * @description The address as it was sent.
+             * @example jane@gmial.com
+             */
+            email: string;
+            /**
+             * @description The address normalized for "one per person" checks (case, and dots and +tags where the provider ignores them).
+             * @example jane@gmial.com
+             */
+            email_key: string;
+            /**
+             * @example typo_domain
+             * @enum {string}
+             */
+            reason: "allowed_domain" | "blocked_domain" | "disposable_domain" | "invalid_address" | "invalid_domain" | "no_mail_server" | "ok" | "typo_domain";
+            /**
+             * @description The domain the address probably meant (a domain, not an address), or null.
+             * @example gmail.com
+             */
+            suggestion: string | null;
+            /**
+             * @description One of `ok` (accept the address), `suggest` (probably a typo: offer `suggestion`) or `reject` (the address cannot receive mail).
+             * @example suggest
+             * @enum {string}
+             */
+            verdict: "ok" | "reject" | "suggest";
         };
         V1EmailValidationDto: {
             /**
@@ -754,7 +811,7 @@ export interface components {
              * @example apple-mpp
              * @enum {string}
              */
-            reason: "apple-mpp" | "burst" | "honeypot" | "rapid-repeat" | "scanner-fast" | "scanner-open" | "scanner-ua" | "unspecified";
+            reason: "apple-mpp" | "burst" | "honeypot" | "no-client" | "rapid-repeat" | "scanner-fast" | "scanner-open" | "scanner-ua" | "unspecified";
             /** @example 150 */
             total: number;
             /** @example 140 */
@@ -822,7 +879,7 @@ export interface components {
              */
             created_at: string;
             /** @example Subscribers active in the last 30 days */
-            description: string;
+            description?: string;
             /** @example 507f1f77bcf86cd799439011 */
             id: string;
             /** @example Active Subscribers */
@@ -862,18 +919,18 @@ export interface components {
         };
         V1SubscriberDto: {
             /** @example 123 Main St */
-            address1: string;
+            address1?: string;
             /** @example Apt 4B */
-            address2: string;
+            address2?: string;
             /**
              * Format: date-time
              * @example 1990-05-01T00:00:00.000Z
              */
-            birthdate: string;
+            birthdate?: string | null;
             /** @example San Francisco */
-            city: string;
+            city?: string;
             /** @example US */
-            country_code: string;
+            country_code?: string;
             /**
              * Format: date-time
              * @example 2026-01-15T09:30:00.000Z
@@ -884,7 +941,7 @@ export interface components {
              *       "plan": "pro"
              *     }
              */
-            custom_fields: {
+            custom_fields?: {
                 [key: string]: unknown;
             };
             /**
@@ -893,38 +950,38 @@ export interface components {
              */
             email: string;
             /** @example Ada */
-            first_name: string;
+            first_name?: string;
             /** @example female */
-            gender: string;
+            gender?: string;
             /** @example 507f1f77bcf86cd799439011 */
             id: string;
             /** @example 50-75 */
-            income_level: string;
+            income_level?: string;
             interests: string[];
             /** @example Lovelace */
-            last_name: string;
+            last_name?: string;
             /** @description Read-only marketing consent per channel, kept apart from status. Present only once a consent answer is recorded for a channel; a missing object or channel key means consent given. Today the only channel is email. */
             readonly marketing_consent?: components["schemas"]["V1SubscriberMarketingConsentDto"];
             /** @example subscribed */
-            membership_status: string;
+            membership_status?: string;
             /** @example +15551234567 */
-            phone: string;
+            phone?: string;
             social_media: components["schemas"]["V1SocialMediaDto"][];
             /** @example CA */
-            state: string;
-            statistics: components["schemas"]["V1SubscriberStatisticsDto"];
+            state?: string;
+            statistics?: components["schemas"]["V1SubscriberStatisticsDto"];
             /** @example active */
             status: string;
-            tags: string[];
+            tags?: string[];
             /** @example America/New_York */
-            timezone: string;
+            timezone?: string;
             /**
              * Format: date-time
              * @example 2026-01-15T09:30:00.000Z
              */
             updated_at: string;
             /** @example 94105 */
-            zip: string;
+            zip?: string;
         };
         V1SubscriberMarketingConsentDto: {
             /**
@@ -935,51 +992,51 @@ export interface components {
         };
         V1SubscriberStatisticsDto: {
             /** @example 6 */
-            clicks: number;
+            clicks?: number;
             /** @example 40 */
-            delivered: number;
+            delivered?: number;
             /** @example 0 */
-            hard_bounces: number;
+            hard_bounces?: number;
             /**
              * Format: date-time
              * @example 2026-01-15T09:30:00.000Z
              */
-            last_click_at: string;
+            last_click_at?: string;
             /**
              * Format: date-time
              * @example 2026-01-15T09:30:00.000Z
              */
-            last_open_at: string;
+            last_open_at?: string;
             /**
              * Format: date-time
              * @example 2026-01-15T09:30:00.000Z
              */
-            last_sent_at: string;
+            last_sent_at?: string;
             /** @example 18 */
-            opens: number;
+            opens?: number;
             /** @example 12000 */
-            revenue_cents: number;
+            revenue_cents?: number;
             /** @example 42 */
-            sent: number;
+            sent?: number;
             /** @example 1 */
-            soft_bounces: number;
+            soft_bounces?: number;
         };
         V1TemplateDto: {
             /** @example newsletter */
-            catalog: string;
+            catalog?: string;
             /**
              * Format: date-time
              * @example 2026-01-15T09:30:00.000Z
              */
-            created_at: string;
+            created_at?: string;
             /** @example 507f1f77bcf86cd799439011 */
             id: string;
             /** @example editor */
-            message_source: string;
+            message_source?: string;
             /** @example Welcome Email */
-            name: string;
+            name?: string;
             /** @example Welcome to our store */
-            subject: string;
+            subject?: string;
             /**
              * Format: date-time
              * @example 2026-01-15T09:30:00.000Z
@@ -1002,6 +1059,15 @@ export interface components {
         V1ValidateEmailBody: {
             /** @example jane@gmial.com */
             email: string;
+        };
+        V1ValidateEmailsBody: {
+            /**
+             * @example [
+             *       "jane@gmial.com",
+             *       "john@example.com"
+             *     ]
+             */
+            emails: string[];
         };
     };
     responses: never;
@@ -1349,6 +1415,83 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["V1EmailValidationDto"];
+                };
+            };
+            /** @description invalid_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V1ErrorEnvelopeDto"];
+                };
+            };
+            /** @description invalid_credential */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V1ErrorEnvelopeDto"];
+                };
+            };
+            /** @description insufficient_scope */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V1ErrorEnvelopeDto"];
+                };
+            };
+            /** @description validation_failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V1ErrorEnvelopeDto"];
+                };
+            };
+            /** @description rate_limited */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V1ErrorEnvelopeDto"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V1ErrorEnvelopeDto"];
+                };
+            };
+        };
+    };
+    V1EmailsController_validateBatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["V1ValidateEmailsBody"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V1EmailBatchValidationDto"];
                 };
             };
             /** @description invalid_request */

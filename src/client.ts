@@ -19,6 +19,7 @@ import type {
     TransactionalReceipt,
     UpdateSubscriberBody,
 } from './types';
+import type {components} from './generated/openapi';
 import {VERSION} from './version';
 
 /** The production API, as the BoostMail OpenAPI document's `servers` entry names it. */
@@ -465,8 +466,8 @@ export class BoostMail {
             }), o),
         };
         this.emails = {
-            validate: (email, o) => request({method: 'POST', path: '/emails/validate', body: {email}}, o),
-            validateBatch: (emails, o) => request({method: 'POST', path: '/emails/validate-batch', body: {emails}}, o),
+            validate: (email, o) => request({method: 'POST', path: '/emails/validate', body: {email} satisfies components['schemas']['V1ValidateEmailBody']}, o),
+            validateBatch: (emails, o) => request({method: 'POST', path: '/emails/validate-batch', body: {emails} satisfies components['schemas']['V1ValidateEmailsBody']}, o),
         };
     }
 }

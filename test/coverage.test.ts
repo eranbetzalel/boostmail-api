@@ -6,7 +6,8 @@ import {client, recordingFetch} from './helpers';
 
 //  AC1: every operation in the committed spec has a method. Each call below goes through a recording fetch; the
 //  recorded (method, path template) set must equal the spec's operations, so a new operation in the spec without a
-//  method, or a method calling a path the spec does not have, fails this test.
+//  method, or a method calling a path the spec does not have, fails this test. A second test finds the client's
+//  methods at runtime and fails when one is missing from CALLS, so a new method cannot skip the first check.
 const ID = 'ID_PLACEHOLDER';
 const CALLS: Array<(c: BoostMail) => Promise<unknown>> = [
     (c) => c.subscribers.list(),
@@ -30,9 +31,6 @@ const CALLS: Array<(c: BoostMail) => Promise<unknown>> = [
     (c) => c.emails.validateBatch(['jane@example.com']),
 ];
 
-//  Typed by hand until the committed spec carries it (see src/types.ts).
-const HAND_TYPED = ['POST /emails/validate-batch'];
-
 function specOperations(): string[] {
     const spec = JSON.parse(readFileSync(join(__dirname, '..', 'openapi', 'openapi.json'), 'utf8')) as {
         paths: Record<string, Record<string, unknown>>;
@@ -48,6 +46,22 @@ function specOperations(): string[] {
     return ops;
 }
 
+//  Every function on the client's namespace objects (c.subscribers, c.emails, ...), as 'namespace.method'.
+function clientMethods(c: BoostMail): string[] {
+    const names: string[] = [];
+    for (const [ns, value] of Object.entries(c)) {
+        if (value === null || typeof value !== 'object') {
+            continue;
+        }
+        for (const [name, fn] of Object.entries(value as Record<string, unknown>)) {
+            if (typeof fn === 'function') {
+                names.push(`${ns}.${name}`);
+            }
+        }
+    }
+    return names;
+}
+
 describe('coverage of the spec (AC1)', () => {
     test('the client calls exactly the spec\'s operations', async () => {
         const {calls, fetch} = recordingFetch();
@@ -59,9 +73,27 @@ describe('coverage of the spec (AC1)', () => {
             const path = new URL(call.url).pathname.replace(/^\/v1/, '').replaceAll(ID, '{id}');
             return `${call.method} ${path}`;
         });
-        const spec = specOperations();
-        const expected = [...spec, ...HAND_TYPED.filter((op) => !spec.includes(op))];
         expect(new Set(called).size).toBe(called.length);
-        expect([...called].sort()).toEqual([...expected].sort());
+        expect([...called].sort()).toEqual([...specOperations()].sort());
+    });
+
+    test('CALLS exercises every method the client has', async () => {
+        const {fetch} = recordingFetch();
+        const c = client(fetch);
+        const used: string[] = [];
+        for (const name of clientMethods(c)) {
+            const [ns, method] = name.split('.') as [string, string];
+            const target = (c as unknown as Record<string, Record<string, (...args: unknown[]) => unknown>>)[ns]!;
+            const original = target[method]!;
+            target[method] = (...args: unknown[]) => {
+                used.push(name);
+                return original(...args);
+            };
+        }
+        for (const call of CALLS) {
+            await call(c);
+        }
+        expect(clientMethods(c).length).toBeGreaterThan(0);
+        expect([...new Set(used)].sort()).toEqual(clientMethods(c).sort());
     });
 });
