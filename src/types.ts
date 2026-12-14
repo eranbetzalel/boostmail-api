@@ -17,6 +17,10 @@ export type TransactionalReceipt = Schemas['V1TransactionalReceiptDto'];
 export type CampaignStats = Schemas['V1CampaignStatsDto'];
 export type CampaignReport = Schemas['V1CampaignReportDto'];
 export type EmailValidation = Schemas['V1EmailValidationDto'];
+/** One address's answer in a batch, in the order the addresses were sent, with the address as sent. */
+export type EmailBatchValidationResult = Schemas['V1EmailBatchValidationResultDto'];
+/** The answer to `emails.validateBatch`: one result per address, in input order. */
+export type EmailBatchValidation = Schemas['V1EmailBatchValidationDto'];
 export type ErrorDetail = Schemas['V1ErrorDetailDto'];
 export type ErrorEnvelope = Schemas['V1ErrorEnvelopeDto'];
 
@@ -24,14 +28,4 @@ export type ErrorEnvelope = Schemas['V1ErrorEnvelopeDto'];
 export interface Page<T> {
     data: T[];
     next_cursor: string | null;
-}
-
-//  POST /emails/validate-batch is not in the committed spec yet; these are written to its documented shape and are
-//  swapped for the generated types (under the same names) once the spec carries it.
-/** One address's answer in a batch, in the order the addresses were sent. */
-export type EmailBatchValidationResult = EmailValidation & {email: string};
-
-/** The answer to `emails.validateBatch`: one result per address, in input order. */
-export interface EmailBatchValidation {
-    results: EmailBatchValidationResult[];
 }

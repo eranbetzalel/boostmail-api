@@ -30,9 +30,6 @@ const CALLS: Array<(c: BoostMail) => Promise<unknown>> = [
     (c) => c.emails.validateBatch(['jane@example.com']),
 ];
 
-//  Typed by hand until the committed spec carries it (see src/types.ts).
-const HAND_TYPED = ['POST /emails/validate-batch'];
-
 function specOperations(): string[] {
     const spec = JSON.parse(readFileSync(join(__dirname, '..', 'openapi', 'openapi.json'), 'utf8')) as {
         paths: Record<string, Record<string, unknown>>;
@@ -59,9 +56,7 @@ describe('coverage of the spec (AC1)', () => {
             const path = new URL(call.url).pathname.replace(/^\/v1/, '').replaceAll(ID, '{id}');
             return `${call.method} ${path}`;
         });
-        const spec = specOperations();
-        const expected = [...spec, ...HAND_TYPED.filter((op) => !spec.includes(op))];
         expect(new Set(called).size).toBe(called.length);
-        expect([...called].sort()).toEqual([...expected].sort());
+        expect([...called].sort()).toEqual([...specOperations()].sort());
     });
 });

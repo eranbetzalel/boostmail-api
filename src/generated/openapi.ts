@@ -76,6 +76,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/emails/validate-batch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Validate up to 100 email addresses
+         * @description The same check as `POST /emails/validate` for 1 to 100 addresses in one request, for checking a list you already hold. Results come back in the order the addresses were sent, each with the address as sent. Sends nothing. Requires the `emails:validate` permission.
+         */
+        post: operations["V1EmailsController_validateBatch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/segments": {
         parameters: {
             query?: never;
@@ -474,6 +494,43 @@ export interface components {
             readonly updated_at?: string;
             /** @example 94105 */
             zip?: string;
+        };
+        V1EmailBatchValidationDto: {
+            /** @description One result per address, in the order the addresses were sent. */
+            results: components["schemas"]["V1EmailBatchValidationResultDto"][];
+        };
+        V1EmailBatchValidationResultDto: {
+            /**
+             * @description The address's domain, lower-cased; empty when the address has none.
+             * @example gmial.com
+             */
+            domain: string;
+            /**
+             * @description The address as it was sent.
+             * @example jane@gmial.com
+             */
+            email: string;
+            /**
+             * @description The address normalized for "one per person" checks (case, and dots and +tags where the provider ignores them).
+             * @example jane@gmial.com
+             */
+            email_key: string;
+            /**
+             * @example typo_domain
+             * @enum {string}
+             */
+            reason: "allowed_domain" | "blocked_domain" | "disposable_domain" | "invalid_address" | "invalid_domain" | "no_mail_server" | "ok" | "typo_domain";
+            /**
+             * @description The domain the address probably meant (a domain, not an address), or null.
+             * @example gmail.com
+             */
+            suggestion: string | null;
+            /**
+             * @description One of `ok` (accept the address), `suggest` (probably a typo: offer `suggestion`) or `reject` (the address cannot receive mail).
+             * @example suggest
+             * @enum {string}
+             */
+            verdict: "ok" | "reject" | "suggest";
         };
         V1EmailValidationDto: {
             /**
@@ -1003,6 +1060,15 @@ export interface components {
             /** @example jane@gmial.com */
             email: string;
         };
+        V1ValidateEmailsBody: {
+            /**
+             * @example [
+             *       "jane@gmial.com",
+             *       "john@example.com"
+             *     ]
+             */
+            emails: string[];
+        };
     };
     responses: never;
     parameters: never;
@@ -1349,6 +1415,83 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["V1EmailValidationDto"];
+                };
+            };
+            /** @description invalid_request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V1ErrorEnvelopeDto"];
+                };
+            };
+            /** @description invalid_credential */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V1ErrorEnvelopeDto"];
+                };
+            };
+            /** @description insufficient_scope */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V1ErrorEnvelopeDto"];
+                };
+            };
+            /** @description validation_failed */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V1ErrorEnvelopeDto"];
+                };
+            };
+            /** @description rate_limited */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V1ErrorEnvelopeDto"];
+                };
+            };
+            /** @description internal_error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V1ErrorEnvelopeDto"];
+                };
+            };
+        };
+    };
+    V1EmailsController_validateBatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["V1ValidateEmailsBody"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["V1EmailBatchValidationDto"];
                 };
             };
             /** @description invalid_request */

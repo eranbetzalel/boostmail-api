@@ -589,6 +589,93 @@
         ],
         "type": "object"
       },
+      "V1EmailBatchValidationDto": {
+        "properties": {
+          "results": {
+            "description": "One result per address, in the order the addresses were sent.",
+            "items": {
+              "$ref": "#/components/schemas/V1EmailBatchValidationResultDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "results"
+        ],
+        "type": "object"
+      },
+      "V1EmailBatchValidationResultDto": {
+        "properties": {
+          "domain": {
+            "description": "The address's domain, lower-cased; empty when the address has none.",
+            "examples": [
+              "gmial.com"
+            ],
+            "type": "string"
+          },
+          "email": {
+            "description": "The address as it was sent.",
+            "examples": [
+              "jane@gmial.com"
+            ],
+            "type": "string"
+          },
+          "email_key": {
+            "description": "The address normalized for \"one per person\" checks (case, and dots and +tags where the provider ignores them).",
+            "examples": [
+              "jane@gmial.com"
+            ],
+            "type": "string"
+          },
+          "reason": {
+            "enum": [
+              "allowed_domain",
+              "blocked_domain",
+              "disposable_domain",
+              "invalid_address",
+              "invalid_domain",
+              "no_mail_server",
+              "ok",
+              "typo_domain"
+            ],
+            "examples": [
+              "typo_domain"
+            ],
+            "type": "string"
+          },
+          "suggestion": {
+            "description": "The domain the address probably meant (a domain, not an address), or null.",
+            "examples": [
+              "gmail.com"
+            ],
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "verdict": {
+            "description": "One of `ok` (accept the address), `suggest` (probably a typo: offer `suggestion`) or `reject` (the address cannot receive mail).",
+            "enum": [
+              "ok",
+              "reject",
+              "suggest"
+            ],
+            "examples": [
+              "suggest"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "domain",
+          "email",
+          "email_key",
+          "reason",
+          "suggestion",
+          "verdict"
+        ],
+        "type": "object"
+      },
       "V1EmailValidationDto": {
         "properties": {
           "domain": {
@@ -2186,6 +2273,33 @@
           "email"
         ],
         "type": "object"
+      },
+      "V1ValidateEmailsBody": {
+        "properties": {
+          "emails": {
+            "examples": [
+              [
+                "jane@gmial.com",
+                "john@example.com"
+              ]
+            ],
+            "items": {
+              "examples": [
+                "jane@gmial.com"
+              ],
+              "maxLength": 320,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "emails"
+        ],
+        "type": "object"
       }
     },
     "securitySchemes": {
@@ -2734,6 +2848,104 @@
           }
         ],
         "summary": "Validate an email address",
+        "tags": [
+          "V1Emails"
+        ]
+      }
+    },
+    "/emails/validate-batch": {
+      "post": {
+        "description": "The same check as `POST /emails/validate` for 1 to 100 addresses in one request, for checking a list you already hold. Results come back in the order the addresses were sent, each with the address as sent. Sends nothing. Requires the `emails:validate` permission.",
+        "operationId": "V1EmailsController_validateBatch",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/V1ValidateEmailsBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1EmailBatchValidationDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "invalid_request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "invalid_credential"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "insufficient_scope"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "validation_failed"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "rate_limited"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/V1ErrorEnvelopeDto"
+                }
+              }
+            },
+            "description": "internal_error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Validate up to 100 email addresses",
         "tags": [
           "V1Emails"
         ]
