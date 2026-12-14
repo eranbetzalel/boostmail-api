@@ -1546,6 +1546,7 @@
               "apple-mpp",
               "burst",
               "honeypot",
+              "no-client",
               "rapid-repeat",
               "scanner-fast",
               "scanner-open",

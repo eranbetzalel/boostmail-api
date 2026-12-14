@@ -811,7 +811,7 @@ export interface components {
              * @example apple-mpp
              * @enum {string}
              */
-            reason: "apple-mpp" | "burst" | "honeypot" | "rapid-repeat" | "scanner-fast" | "scanner-open" | "scanner-ua" | "unspecified";
+            reason: "apple-mpp" | "burst" | "honeypot" | "no-client" | "rapid-repeat" | "scanner-fast" | "scanner-open" | "scanner-ua" | "unspecified";
             /** @example 150 */
             total: number;
             /** @example 140 */
