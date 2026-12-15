@@ -87,7 +87,8 @@ jobs:
             || { echo "npm $(npm --version) is older than 11.5.1" >&2; exit 1; }
       - name: Publish
         run: |
-          set -- out/*.tgz
+          #  A leading ./ keeps npm from reading out/<name>.tgz as a GitHub owner/repo shorthand.
+          set -- ./out/*.tgz
           if [ "$#" -ne 1 ]; then
             echo "Expected exactly one tarball, found $#" >&2
             exit 1
