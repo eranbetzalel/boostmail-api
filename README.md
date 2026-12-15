@@ -209,14 +209,10 @@ in the document has no client method.
 
 Versions follow semver; while the version is `0.x`, a breaking change bumps the minor version.
 
-The release workflow publishes only a commit that is on `main`. It authenticates to npm through trusted publishing,
-which npm can only set up for a package that already exists. So the first release is set up once by hand:
-
-1. On npmjs.com, the owner of the `adperfecthq` organization creates a granular access token that can publish to it,
-   expiring in a few days, and stores it as the `NPM_TOKEN` secret of this repository's `npm` environment.
-2. Publish the first release as below; the workflow uses the token, with provenance.
-3. On the package's settings page on npmjs.com, add a trusted publisher: this repository, workflow `release.yml`,
-   environment `npm`, allowing `npm publish`. Then delete the `NPM_TOKEN` secret and the token.
+The release workflow publishes only a commit that is on `main`. It authenticates to npm through trusted publishing:
+the package's settings on npmjs.com trust this repository, the workflow `release.yml` and the `npm` environment, and
+no npm token is stored anywhere. Version 0.1.0 was published by hand before trusted publishing could be set up (npm
+allows it only for a package that exists), so it is the one version without provenance.
 
 Every release:
 

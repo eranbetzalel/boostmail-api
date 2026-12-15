@@ -1,6 +1,6 @@
 {
   "name": "@adperfecthq/boostmail",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "TypeScript client for the BoostMail public API: subscribers, segments, campaigns, templates, transactional email, stats and email validation.",
   "keywords": [
     "boostmail",
